@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ece6d8">
+<title>분전반 조명 부하 계산기</title>
+<style>
+:root{
+  --f-read: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg:#ece6d8;
+  --grid:rgba(90,74,40,.055);
+  --paper:#fffdf6;
+  --ink:#18202a;
+  --dim:#6d7683;
+  --line:#e0d8c5;
+  --line2:#cfc5ad;
+  --steel:#1e2a32;
+  --steel2:#27343d;
+  --steel-ink:#edf1f4;
+  --steel-dim:rgba(237,241,244,.62);
+  --amber:#d98c00;
+  --amber-soft:rgba(217,140,0,.12);
+  --safe:#0f8559;
+  --warn:#bd7400;
+  --bad:#c43822;
+  --safe-b:#4ecf99;
+  --warn-b:#ffbe55;
+  --bad-b:#ff8270;
+  --track:#e8e1d0;
+  --wire:#2b3843;
+  --brk:#27343d;
+  --brk-line:#1b262d;
+  --flood:#2c3a45;
+  --chip:#fffdf6;
+  --shadow:0 1px 2px rgba(40,34,20,.05), 0 10px 26px -12px rgba(40,34,20,.18);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10161a;
+    --grid:rgba(255,255,255,.035);
+    --paper:#171e23;
+    --ink:#e9eef1;
+    --dim:#97a4ad;
+    --line:#26313a;
+    --line2:#334049;
+    --steel:#0b1115;
+    --steel2:#182128;
+    --steel-ink:#eef3f6;
+    --steel-dim:rgba(238,243,246,.58);
+    --amber:#ffbe3d;
+    --amber-soft:rgba(255,190,61,.14);
+    --safe:#3fcb95;
+    --warn:#ffab30;
+    --bad:#ff6c57;
+    --safe-b:#4ecf99;
+    --warn-b:#ffbe55;
+    --bad-b:#ff8270;
+    --track:#232d35;
+    --wire:#c8d3da;
+    --brk:#2e3d48;
+    --brk-line:#4a5a66;
+    --flood:#4d5d69;
+    --chip:#1c252c;
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -18px rgba(0,0,0,.9);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:26px 26px, 26px 26px;
+  color:var(--ink);font-family:var(--f-read);font-size:15px;line-height:1.45;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- header ---------- */
+.top{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 2px}
+.kicker{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-num);font-size:10.5px;letter-spacing:.13em;color:var(--dim)}
+h1{margin:3px 0 9px;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--amber)}
+.badge{display:inline-flex;align-items:center;gap:7px;background:var(--steel);color:var(--steel-ink);border-radius:999px;padding:6px 12px 6px 10px;font-size:11.5px;font-weight:700;letter-spacing:-.01em}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(217,140,0,.18);flex:none}
+.badge b{font-family:var(--f-num);font-size:11px;color:var(--amber)}
+
+/* ---------- layout ---------- */
+main{max-width:760px;margin:0 auto;padding:10px 13px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+@media (min-width:860px){
+  .top{max-width:1040px}
+  main{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;align-items:start}
+  .dcard{grid-column:1;grid-row:1 / span 2;position:sticky;top:14px}
+  .side{grid-column:2;display:flex;flex-direction:column;gap:12px;min-width:0}
+}
+
+/* ---------- diagram ---------- */
+.dcard{padding:10px 9px 6px;overflow:hidden}
+.dtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 5px 2px}
+.dtop b{font-size:12px;font-weight:800;letter-spacing:.01em}
+.dtop span{font-family:var(--f-num);font-size:9.5px;color:var(--dim);white-space:nowrap}
+svg#dg{display:block;width:100%;height:auto;overflow:visible}
+#dg text{font-family:var(--f-read)}
+#dg .mono{font-family:var(--f-num)}
+#dg .cap{font-size:8.6px;fill:var(--dim);letter-spacing:.02em}
+#dg .ttl{font-size:11.5px;font-weight:800;fill:var(--ink)}
+#dg .spec{font-family:var(--f-num);font-size:8.6px;fill:var(--dim)}
+#dg .val{font-family:var(--f-num);font-size:12.5px;font-weight:700;fill:var(--ink)}
+#dg .big{font-family:var(--f-num);font-size:21px;font-weight:800}
+#dg .cnt{font-family:var(--f-read);font-size:12px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}
+#dg .st{font-size:10px;font-weight:800}
+#dg .wire{fill:none;stroke-width:3;stroke-linecap:round}
+#dg .bus{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round}
+#dg .box{fill:var(--track);stroke:none}
+#dg .plate{fill:var(--paper);stroke:var(--line2);stroke-width:1}
+#dg .chipr{fill:var(--chip);stroke:var(--line);stroke-width:1}
+#dg .brk{fill:var(--brk);stroke:var(--brk-line);stroke-width:1}
+#dg .brk tspan{fill:var(--steel-ink)}
+#dg .hang{stroke:var(--wire);stroke-width:1.2;opacity:.55}
+#dg .shade{fill:var(--amber);opacity:.9}
+#dg .bulb{fill:#fff2b8;opacity:.95}
+#dg .glow{fill:var(--amber);opacity:.10}
+#dg .fbody{fill:var(--flood)}
+#dg .fface{fill:#ffe08a}
+#dg .safe-t{fill:var(--safe)}
+#dg .warn-t{fill:var(--warn)}
+#dg .over-t{fill:var(--bad)}
+#dg .wire.safe-t{stroke:var(--safe)}
+#dg .wire.warn-t{stroke:var(--warn)}
+#dg .wire.over-t{stroke:var(--bad)}
+#dg .gaugebg{fill:var(--track)}
+#dg .tick{stroke:var(--line2);stroke-width:1.2}
+#dg .infeed{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+#dg .arw{fill:var(--ink)}
+#dg .note{font-size:8.4px;fill:var(--dim)}
+
+/* ---------- branch card ---------- */
+.bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--steel);color:var(--steel-ink);border-radius:var(--radius) var(--radius) 0 0;position:relative;overflow:hidden}
+.bhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 6px);opacity:.35}
+.bnm{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.tag{font-family:var(--f-num);font-size:10px;letter-spacing:.06em;background:rgba(255,255,255,.13);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.bhead h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.bhead .wire-spec{flex-basis:100%;font-family:var(--f-num);font-size:10px;color:var(--steel-dim)}
+.pctwrap{text-align:right;flex:none}
+.pct{font-family:var(--f-num);font-size:27px;font-weight:800;line-height:1;color:var(--safe-b);letter-spacing:-.02em}
+.pct small{font-size:13px;font-weight:700;margin-left:1px}
+.pct.warn{color:var(--warn-b)}
+.pct.over{color:var(--bad-b)}
+.stword{display:block;margin-top:4px;font-size:10.5px;font-weight:700;color:var(--steel-dim);letter-spacing:.02em}
+.stword.warn{color:var(--warn-b)}
+.stword.over{color:var(--bad-b)}
+.bbody{padding:2px 14px 12px}
+
+.f{display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px 10px;padding:11px 0;border-top:1px dashed var(--line)}
+.f.first{border-top:0}
+.f>label{font-size:13.5px;font-weight:700;color:var(--ink)}
+.f>label em{font-style:normal;font-weight:600;font-size:10.5px;color:var(--dim);margin-left:5px;letter-spacing:.02em}
+.numbox{display:flex;align-items:center;gap:5px;background:var(--track);border:1.5px solid transparent;border-radius:11px;padding:3px 10px 3px 4px}
+.numbox:focus-within{border-color:var(--amber);background:var(--paper);box-shadow:0 0 0 3px var(--amber-soft)}
+.numbox input{width:76px;border:0;background:none;color:var(--ink);font-family:var(--f-num);font-size:20px;font-weight:700;text-align:right;padding:4px 0;outline:none;-moz-appearance:textfield;appearance:textfield}
+.numbox input::-webkit-outer-spin-button,.numbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.numbox .u{font-family:var(--f-num);font-size:11px;font-weight:700;color:var(--dim);min-width:15px}
+.stepper{display:flex;align-items:center;gap:6px}
+.step{width:36px;height:40px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:11px;font-size:19px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.step:active{background:var(--track);transform:scale(.96)}
+.chips{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-family:var(--f-num);font-size:12px;font-weight:700;color:var(--dim);background:transparent;border:1px solid var(--line2);border-radius:9px;padding:5px 11px;cursor:pointer;letter-spacing:.01em}
+.chips button:active{transform:scale(.96)}
+.chips button.on{background:var(--amber);border-color:var(--amber);color:#fff;box-shadow:0 2px 8px -3px rgba(217,140,0,.7)}
+.arrange{grid-column:1 / -1;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);font-weight:600;justify-content:flex-end;margin-top:-1px}
+.arrange input{width:48px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:4px 6px;font-family:var(--f-num);font-size:13px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield}
+.arrange input:focus{border-color:var(--amber)}
+.arrange input::-webkit-outer-spin-button,.arrange input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+.formula{margin-top:2px;padding:9px 11px;border-radius:11px;background:var(--track);font-family:var(--f-num);font-size:11px;color:var(--dim);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.formula b{color:var(--ink);font-weight:700}
+.formula .hit{color:var(--safe);font-weight:800}
+.formula .hit.warn{color:var(--warn)}
+.formula .hit.over{color:var(--bad)}
+.tip{margin-top:8px;font-size:11.5px;font-weight:700;padding:8px 10px;border-radius:10px;display:none}
+.tip.show{display:block}
+.tip.warn{background:rgba(189,116,0,.12);color:var(--warn)}
+.tip.over{background:rgba(196,56,34,.13);color:var(--bad)}
+
+/* ---------- summary ---------- */
+.sum{padding:14px}
+.sumhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.sumhead h2{margin:0;font-size:16px;font-weight:800}
+.sumhead span{font-family:var(--f-num);font-size:10px;color:var(--dim)}
+.totgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.tot{background:var(--track);border-radius:12px;padding:9px 11px}
+.tot .cap{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.03em}
+.tot b{display:block;font-family:var(--f-num);font-size:19px;font-weight:800;line-height:1.25;margin-top:1px;letter-spacing:-.01em}
+.tot b.small{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{margin:10px 0 2px;height:10px;border-radius:6px;overflow:hidden;display:flex;background:var(--track)}
+.bar i{display:block;height:100%}
+.bar .s1{background:var(--amber)}
+.bar .s2{background:var(--safe)}
+.legend{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--dim);font-family:var(--f-num);margin-bottom:8px}
+.legend b{color:var(--ink)}
+.mgauge{position:relative;height:12px;border-radius:7px;background:var(--track);overflow:hidden;margin:6px 0 4px}
+.mgauge i{display:block;height:100%;width:0;border-radius:7px;background:var(--safe);transition:width .18s ease, background .18s}
+.mgauge u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--line2)}
+.mnote{font-size:11.5px;color:var(--dim);font-family:var(--f-num);margin-top:6px;line-height:1.5}
+.mnote b{color:var(--ink)}
+.reset{margin-top:12px;width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:12px;padding:12px;font-size:13.5px;font-weight:800;font-family:var(--f-read);cursor:pointer}
+.reset:active{background:var(--track)}
+.reset.arm{border-color:var(--bad);color:var(--bad);background:rgba(196,56,34,.07)}
+.foot{text-align:center;font-size:10.5px;color:var(--dim);font-family:var(--f-num);padding:2px 0 0;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">220V 1Ø</span></div>
+  <h1>분전반 <span>조명 부하</span> 계산기</h1>
+  <div class="badge"><i></i>역률 <b>100% (1.0)</b> 고정 · <b>220V 단상</b> 기준</div>
+</header>
+
+<main>
+  <section class="card dcard">
+    <div class="dtop"><b>실시간 계통도</b><span id="dsub">I = W ÷ 220</span></div>
+    <svg id="dg" viewBox="0 0 360 472" role="img" aria-label="분전반 조명 부하 계통도"></svg>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <div class="bhead">
+        <div class="bnm">
+          <span class="tag">분기 1</span><h2>줄등</h2>
+          <span class="wire-spec">VCT 2.5SQ · 50m</span>
+        </div>
+        <div class="pctwrap">
+          <div class="pct" id="pct1">63.6<small>%</small></div>
+          <span class="stword" id="sw1">여유</span>
+        </div>
+      </div>
+      <div class="bbody">
+        <div class="f first">
+          <label for="w1">등 1개 와트 <em>W</em></label>
+          <div class="numbox"><input id="w1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">W</span></div>
+          <div class="chips" id="cw1">
+            <button data-w="20">20</button><button data-w="35">35</button><button data-w="50">50</button><button data-w="100">100</button><button data-w="200">200</button>
+          </div>
+        </div>
+
+        <div class="f">
+          <label for="n1">등 개수 <em>총</em></label>
+          <div class="stepper">
+            <button class="step" data-step="-1" data-t="n1" aria-label="하나 줄이기">−</button>
+            <div class="numbox"><input id="n1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">개</span></div>
+            <button class="step" data-step="1" data-t="n1" aria-label="하나 늘리기">+</button>
+          </div>
+          <div class="arrange">배치 <input id="pr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">줄</div>
+        </div>
+
+        <div class="f">
+          <label for="at1">차단기 귀로 <em>AT</em></label>
+          <div class="numbox"><input id="at1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
+          <div class="chips" id="ca1">
+            <button data-at="10">10</button><button data-at="15">15</button><button data-at="20">20</button><button data-at="30">30</button><button data-at="40">40</button><button data-at="50">50</button>
+          </div>
+        </div>
+
+        <div class="formula" id="f1"></div>
+        <div class="tip" id="tip1"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="bhead">
+        <div class="bnm">
+          <span class="tag">분기 2</span><h2>투광등</h2>
+          <span class="wire-spec">F-CV 6SQ/3C · 70m</span>
+        </div>
+        <div class="pctwrap">
+          <div class="pct" id="pct2">72.7<small>%</small></div>
+          <span class="stword" id="sw2">여유</span>
+        </div>
+      </div>
+      <div class="bbody">
+        <div class="f first">
+          <label for="w2">등 1개 와트 <em>W</em></label>
+          <div class="numbox"><input id="w2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">W</span></div>
+          <div class="chips" id="cw2">
+            <button data-w="20">20</button><button data-w="35">35</button><button data-w="50">50</button><button data-w="100">100</button><button data-w="200">200</button>
+          </div>
+        </div>
+
+        <div class="f">
+          <label for="n2">등 개수 <em>총</em></label>
+          <div class="stepper">
+            <button class="step" data-step="-1" data-t="n2" aria-label="하나 줄이기">−</button>
+            <div class="numbox"><input id="n2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">개</span></div>
+            <button class="step" data-step="1" data-t="n2" aria-label="하나 늘리기">+</button>
+          </div>
+          <div class="arrange">배치 <input id="pr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개동</div>
+        </div>
+
+        <div class="f">
+          <label for="at2">차단기 귀로 <em>AT</em></label>
+          <div class="numbox"><input id="at2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
+          <div class="chips" id="ca2">
+            <button data-at="10">10</button><button data-at="15">15</button><button data-at="20">20</button><button data-at="30">30</button><button data-at="40">40</button><button data-at="50">50</button>
+          </div>
+        </div>
+
+        <div class="formula" id="f2"></div>
+        <div class="tip" id="tip2"></div>
+      </div>
+    </section>
+
+    <section class="card sum">
+      <div class="sumhead"><h2>합산 · 상위 차단기</h2><span>역률 1.0</span></div>
+      <div class="totgrid">
+        <div class="tot"><span class="cap">합산 부하</span><b id="totW">6,900 W</b><b class="small" id="totKw">6.90 kW</b></div>
+        <div class="tot"><span class="cap">합산 전류</span><b id="totA">31.36 A</b><b class="small" id="totA2">줄등 9.55 + 투광등 21.82</b></div>
+      </div>
+      <div class="bar"><i class="s1" id="barW1" style="width:30.4%"></i><i class="s2" id="barW2" style="width:69.6%"></i></div>
+      <div class="legend"><span>줄등 <b id="lgW1">2,100W</b></span><span>투광등 <b id="lgW2">4,800W</b></span></div>
+
+      <div class="f">
+        <label for="atm">상위 차단기 <em>AT</em></label>
+        <div class="numbox"><input id="atm" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
+        <div class="chips" id="cam">
+          <button data-atm="100">100</button><button data-atm="225">225</button><button data-atm="400">400</button><button data-atm="630">630</button>
+        </div>
+      </div>
+      <div class="mgauge"><i id="mg"></i><u style="left:66.66%"></u><u style="left:83.33%"></u></div>
+      <div class="mnote" id="mnote"></div>
+      <button class="reset" id="reset">기본값(검토 6) 복원</button>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ============ LOGIC (pure) ============ */
+var V = 220;
+var DEFAULTS = {
+  b1: {w:35, total:60, perRow:10, rows:6, at:15},
+  b2: {w:200, total:24, perRow:4, rows:6, at:30},
+  main: {at:100}
+};
+
+function clampInt(v, lo, hi, dflt){
+  var n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+  if (!isFinite(n)) n = dflt;
+  if (n < lo) n = lo;
+  if (n > hi) n = hi;
+  return n;
+}
+function calcBranch(b){
+  var W = b.w * b.total;
+  var A = W / V;
+  var pct = (b.at > 0) ? (A / b.at) * 100 : 0;
+  return {W: W, A: A, pct: pct};
+}
+function statusOf(pct){
+  if (pct >= 100) return 'over';
+  if (pct >= 80) return 'warn';
+  return 'safe';
+}
+function stateWord(s){ return s === 'over' ? '과부하' : (s === 'warn' ? '주의' : '여유'); }
+function syncFromTotal(b, total){
+  total = clampInt(total, 0, 999, 0);
+  b.total = total;
+  if (total > 0 && b.perRow > 0 && total % b.perRow === 0){
+    b.rows = total / b.perRow;
+  }
+  return b;
+}
+function syncFromPerRow(b, perRow){
+  perRow = clampInt(perRow, 1, 999, 1);
+  b.perRow = perRow;
+  var rows = b.rows;
+  if (perRow * rows > 999){
+    rows = Math.max(1, Math.floor(999 / perRow));
+    b.rows = rows;
+  }
+  b.total = Math.min(999, perRow * b.rows);
+  return b;
+}
+function syncFromRows(b, rows){
+  rows = clampInt(rows, 1, 999, 1);
+  b.rows = rows;
+  if (b.perRow * rows > 999){
+    b.perRow = Math.max(1, Math.floor(999 / rows));
+  }
+  b.total = Math.min(999, b.perRow * b.rows);
+  return b;
+}
+function fmt(n){
+  n = Math.round(n);
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function num1(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+function num2(n){ return (Math.round(n * 100) / 100).toFixed(2); }
+
+/* ============ DIAGRAM (pure) ============ */
+function lamps(x0, stepMax, n, y, kind){
+  var span = 348 - x0;
+  var step = n <= 1 ? 0 : Math.min(stepMax, span / (n - 1));
+  var out = '';
+  for (var i = 0; i < n; i++){
+    var cx = Math.round((x0 + i * step) * 10) / 10;
+    if (kind === 'line'){
+      out += '<line class="hang" x1="' + cx + '" y1="' + y + '" x2="' + cx + '" y2="' + (y + 7) + '"/>';
+      out += '<circle class="glow" cx="' + cx + '" cy="' + (y + 12.5) + '" r="10"/>';
+      out += '<path class="shade" d="M' + (cx - 7) + ',' + (y + 17.5) + ' L' + (cx + 7) + ',' + (y + 17.5) + ' L' + (cx + 2.6) + ',' + (y + 8) + ' L' + (cx - 2.6) + ',' + (y + 8) + ' Z"/>';
+      out += '<circle class="bulb" cx="' + cx + '" cy="' + (y + 13.6) + '" r="3"/>';
+    } else {
+      out += '<line class="hang" x1="' + cx + '" y1="' + y + '" x2="' + cx + '" y2="' + (y + 7) + '"/>';
+      out += '<rect class="fbody" x="' + (cx - 9) + '" y="' + (y + 7) + '" width="18" height="13" rx="3"/>';
+      out += '<rect class="fface" x="' + (cx - 5.5) + '" y="' + (y + 10) + '" width="11" height="7" rx="1.6"/>';
+      out += '<path class="hang" d="M' + (cx - 9) + ',' + (y + 12) + ' L' + (cx - 12) + ',' + (y + 18) + '" />';
+      out += '<path class="hang" d="M' + (cx + 9) + ',' + (y + 12) + ' L' + (cx + 12) + ',' + (y + 18) + '" />';
+    }
+  }
+  if (n < 10) return out;
+  return out;
+}
+
+function breaker(x, cy, at, s){
+  var w = 38, h = 36;
+  var y = cy - h / 2;
+  return '<rect class="brk" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/>' +
+    '<text class="mono" x="' + (x + w / 2) + '" y="' + (cy - 1) + '" text-anchor="middle" font-size="13" font-weight="800" fill="var(--steel-ink)">' + at + '</text>' +
+    '<text class="mono" x="' + (x + w / 2) + '" y="' + (cy + 11) + '" text-anchor="middle" font-size="7" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>';
+}
+
+function readout(x, y, w, cap, val, cls){
+  var out = '<rect class="chipr" x="' + x + '" y="' + y + '" width="' + w + '" height="38" rx="8"/>';
+  out += '<text class="cap" x="' + (x + w / 2) + '" y="' + (y + 13) + '" text-anchor="middle">' + cap + '</text>';
+  out += '<text class="val ' + (cls || '') + '" x="' + (x + w / 2) + '" y="' + (y + 31) + '" text-anchor="middle">' + val + '</text>';
+  return out;
+}
+
+function gauge(x, y, w, pct, s){
+  var max = 120;
+  var filled = Math.max(0, Math.min(max, pct)) / max * w;
+  var out = '<rect class="gaugebg" x="' + x + '" y="' + y + '" width="' + w + '" height="6" rx="3"/>';
+  out += '<text class="note" x="' + (x + w * 80 / max) + '" y="' + (y - 3) + '" text-anchor="middle">80%</text>';
+  out += '<text class="note" x="' + (x + w * 100 / max) + '" y="' + (y - 3) + '" text-anchor="middle">100%</text>';
+  if (filled > 0) out += '<rect class="' + s + '-fill" x="' + x + '" y="' + y + '" width="' + Math.max(3, filled) + '" height="6" rx="3" fill="var(--' + (s === 'safe' ? 'safe' : s === 'warn' ? 'warn' : 'bad') + ')"/>';
+  out += '<line class="tick" x1="' + (x + w * 80 / max) + '" y1="' + (y - 2) + '" x2="' + (x + w * 80 / max) + '" y2="' + (y + 8) + '"/>';
+  out += '<line class="tick" x1="' + (x + w * 100 / max) + '" y1="' + (y - 2) + '" x2="' + (x + w * 100 / max) + '" y2="' + (y + 8) + '"/>';
+  return out;
+}
+
+function branchRow(y0, b, c, s, idx, name, kind){
+  var wireY = y0 + 40;
+  var n = Math.min(Math.max(1, b.perRow), 10);
+  var out = '';
+  // 제목
+  out += '<text class="spec" x="72" y="' + (y0 + 10) + '">분기 ' + idx + '</text>';
+  out += '<text class="ttl" x="' + (idx === 1 ? 108 : 108) + '" y="' + (y0 + 10) + '">' + name + '</text>';
+  out += '<text class="spec" x="348" y="' + (y0 + 10) + '" text-anchor="end">' + (idx === 1 ? 'VCT 2.5SQ · 50m' : 'F-CV 6SQ/3C · 70m') + '</text>';
+  // 차단기 + 전선
+  out += breaker(25, wireY, b.at, s);
+  out += '<line class="wire ' + s + '-t" x1="63" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
+  out += lamps(104, 38, n, wireY, kind);
+  // 개수 표시
+  out += '<text class="cnt" x="72" y="' + (y0 + 86) + '">' + b.w + 'W × ' + b.total + '개\u00a0= ' + fmt(c.W) + 'W</text>';
+  var arrange = (b.perRow * b.rows === b.total) ? (b.perRow + '개 × ' + b.rows + (idx === 1 ? '줄' : '개동')) : ('총 ' + b.total + '개');
+  out += '<text class="cap" x="348" y="' + (y0 + 86) + '" text-anchor="end">' + arrange + '</text>';
+  // 수치 3칸
+  var bx = 72, bw = 88, gap = 6;
+  out += readout(bx, y0 + 96, bw, '전류', num2(c.A) + ' A', '');
+  out += readout(bx + bw + gap, y0 + 96, bw, '차단기', b.at + ' AT', '');
+  out += readout(bx + (bw + gap) * 2, y0 + 96, bw, '부하율', num1(c.pct) + '%', s + '-t');
+  // 게이지
+  out += gauge(72, y0 + 148, 276, c.pct, s);
+  return out;
+}
+
+function buildSVG(st){
+  var c1 = calcBranch(st.b1), c2 = calcBranch(st.b2);
+  var W = c1.W + c2.W, A = c1.A + c2.A;
+  var mp = st.main.at > 0 ? (A / st.main.at) * 100 : 0;
+  var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
+
+  var o = '';
+  o += '<line class="infeed" x1="44" y1="3" x2="44" y2="22"/>';
+  o += '<path class="arw" d="M44,26 L38.5,15 L49.5,15 Z"/>';
+  o += '<text class="cap" x="54" y="14">상위 간선</text>';
+
+  // 메인 차단기
+  o += '<rect class="brk" x="10" y="26" width="68" height="56" rx="7"/>';
+  o += '<text class="mono" x="44" y="42" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--steel-dim)" letter-spacing=".12em">MCCB</text>';
+  o += '<text class="mono" x="44" y="64" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--steel-ink)">' + st.main.at + '</text>';
+  o += '<text class="mono" x="44" y="75" text-anchor="middle" font-size="7" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>';
+
+  // 합산 판독
+  o += '<rect class="chipr" x="86" y="26" width="264" height="56" rx="8"/>';
+  o += '<text class="cap" x="96" y="41">합산 부하</text>';
+  o += '<text class="big ' + sm + '-t" x="96" y="71">' + num1(mp) + '%</text>';
+  o += '<text class="val" x="186" y="54">' + fmt(W) + ' W</text>';
+  o += '<text class="val" x="186" y="71">' + num2(A) + ' A</text>';
+  var tagS = sm, tagW = stateWord(sm);
+  if (s1 === 'over' || s2 === 'over'){ tagS = 'over'; tagW = '분기\u00a0' + (s1 === 'over' ? 1 : 2) + '\u00a0과부하'; }
+  else if (s1 === 'warn' || s2 === 'warn'){ tagS = 'warn'; tagW = '분기\u00a0' + (s1 === 'warn' ? 1 : 2) + '\u00a0주의'; }
+  o += '<text class="st ' + tagS + '-t" x="340" y="71" text-anchor="end">' + tagW + '</text>';
+
+  // 모선
+  o += '<line class="bus" x1="44" y1="82" x2="44" y2="320"/>';
+
+  // 두 분기
+  o += branchRow(100, st.b1, c1, s1, 1, '줄등', 'line');
+  o += branchRow(280, st.b2, c2, s2, 2, '투광등', 'flood');
+
+  // 하단 주석
+  o += '<text class="note" x="12" y="460">I = 총 전력(W) ÷ 220V · 역률 1.0 고정</text>';
+  o += '<text class="note" x="348" y="460" text-anchor="end">검토 6 (최종 확정) 기준</text>';
+  return o;
+}
+
+/* ============ DOM ============ */
+if (typeof document !== 'undefined'){
+  (function(){
+    var K = 'llc.';
+    function get(k, d){
+      try { var v = localStorage.getItem(K + k); return v === null ? d : v; }
+      catch (e){ return d; }
+    }
+    function set(k, v){
+      try { localStorage.setItem(K + k, String(v)); } catch (e){}
+    }
+    function del(k){ try { localStorage.removeItem(K + k); } catch (e){} }
+
+    function loadBranch(name){
+      return {
+        w: clampInt(get(name + '.w', DEFAULTS[name].w), 1, 5000, DEFAULTS[name].w),
+        total: clampInt(get(name + '.total', DEFAULTS[name].total), 0, 999, DEFAULTS[name].total),
+        perRow: clampInt(get(name + '.perRow', DEFAULTS[name].perRow), 1, 999, DEFAULTS[name].perRow),
+        rows: clampInt(get(name + '.rows', DEFAULTS[name].rows), 1, 999, DEFAULTS[name].rows),
+        at: clampInt(get(name + '.at', DEFAULTS[name].at), 1, 1200, DEFAULTS[name].at)
+      };
+    }
+    var st = { b1: loadBranch('b1'), b2: loadBranch('b2'), main: { at: clampInt(get('main.at', 100), 1, 2000, 100) } };
+
+    var $ = function(id){ return document.getElementById(id); };
+    var el = {
+      w1: $('w1'), n1: $('n1'), pr1: $('pr1'), rr1: $('rr1'), at1: $('at1'),
+      w2: $('w2'), n2: $('n2'), pr2: $('pr2'), rr2: $('rr2'), at2: $('at2'),
+      atm: $('atm')
+    };
+    var out = {
+      dg: $('dg'), pct1: $('pct1'), pct2: $('pct2'), sw1: $('sw1'), sw2: $('sw2'),
+      f1: $('f1'), f2: $('f2'), tip1: $('tip1'), tip2: $('tip2'),
+      totW: $('totW'), totKw: $('totKw'), totA: $('totA'), totA2: $('totA2'),
+      barW1: $('barW1'), barW2: $('barW2'), lgW1: $('lgW1'), lgW2: $('lgW2'),
+      mg: $('mg'), mnote: $('mnote'), reset: $('reset')
+    };
+
+    function fillInputs(){
+      var map = [
+        ['w1', st.b1.w], ['n1', st.b1.total], ['pr1', st.b1.perRow], ['rr1', st.b1.rows], ['at1', st.b1.at],
+        ['w2', st.b2.w], ['n2', st.b2.total], ['pr2', st.b2.perRow], ['rr2', st.b2.rows], ['at2', st.b2.at],
+        ['atm', st.main.at]
+      ];
+      for (var i = 0; i < map.length; i++){
+        var node = el[map[i][0]];
+        if (document.activeElement !== node) node.value = String(map[i][1]);
+      }
+    }
+    function chipsOn(){
+      [['cw1', 'w', st.b1.w], ['cw2', 'w', st.b2.w], ['ca1', 'at', st.b1.at], ['ca2', 'at', st.b2.at]].forEach(function(c){
+        var box = $(c[0]);
+        if (!box) return;
+        var bs = box.querySelectorAll('button');
+        for (var i = 0; i < bs.length; i++){
+          bs[i].classList.toggle('on', Number(bs[i].getAttribute('data-' + c[1])) === c[2]);
+        }
+      });
+      var cam = $('cam');
+      if (cam){
+        var mb = cam.querySelectorAll('button');
+        for (var j = 0; j < mb.length; j++) mb[j].classList.toggle('on', Number(mb[j].getAttribute('data-atm')) === st.main.at);
+      }
+    }
+    function paintPct(node, pct, s){
+      node.innerHTML = num1(pct) + '<small>%</small>';
+      node.className = 'pct' + (s === 'safe' ? '' : ' ' + s);
+    }
+    function paintTip(node, pct, s, at){
+      if (s === 'safe'){ node.className = 'tip'; node.textContent = ''; return; }
+      node.className = 'tip show ' + s;
+      node.textContent = s === 'over'
+        ? '과부하 — 지금 ' + num1(pct) + '% (' + at + 'AT 초과). 등을 줄이거나 차단기를 올리세요.'
+        : '주의 — 연속부하 권장 한계(80%)를 넘었습니다. ' + at + 'AT 기준 ' + num1(pct) + '%';
+    }
+    function formulaText(b, c, s, at){
+      return fmt(b.w) + 'W × ' + b.total + '개 = <b>' + fmt(c.W) + 'W</b> ÷ 220V = <b>' + num2(c.A) + 'A</b>' +
+        '<br><b>' + num2(c.A) + 'A</b> ÷ ' + at + 'AT × 100 = <span class="hit ' + (s === 'safe' ? '' : s) + '">' + num1(c.pct) + '%</span>';
+    }
+
+    function render(){
+      var c1 = calcBranch(st.b1), c2 = calcBranch(st.b2);
+      var W = c1.W + c2.W, A = c1.A + c2.A;
+      var mp = st.main.at > 0 ? (A / st.main.at) * 100 : 0;
+      var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
+
+      out.dg.innerHTML = buildSVG(st);
+
+      paintPct(out.pct1, c1.pct, s1);
+      paintPct(out.pct2, c2.pct, s2);
+      out.sw1.className = 'stword' + (s1 === 'safe' ? '' : ' ' + s1);
+      out.sw1.textContent = stateWord(s1) + ' · ' + st.b1.at + 'AT';
+      out.sw2.className = 'stword' + (s2 === 'safe' ? '' : ' ' + s2);
+      out.sw2.textContent = stateWord(s2) + ' · ' + st.b2.at + 'AT';
+
+      out.f1.innerHTML = formulaText(st.b1, c1, s1, st.b1.at);
+      out.f2.innerHTML = formulaText(st.b2, c2, s2, st.b2.at);
+      paintTip(out.tip1, c1.pct, s1, st.b1.at);
+      paintTip(out.tip2, c2.pct, s2, st.b2.at);
+
+      out.totW.textContent = fmt(W) + ' W';
+      out.totKw.textContent = (W / 1000).toFixed(2) + ' kW';
+      out.totA.textContent = num2(A) + ' A';
+      out.totA2.textContent = '줄등 ' + num2(c1.A) + ' · 투광등 ' + num2(c2.A);
+      var p1 = W > 0 ? c1.W / W * 100 : 50, p2 = W > 0 ? c2.W / W * 100 : 50;
+      out.barW1.style.width = p1.toFixed(1) + '%';
+      out.barW2.style.width = p2.toFixed(1) + '%';
+      out.lgW1.textContent = fmt(c1.W) + 'W';
+      out.lgW2.textContent = fmt(c2.W) + 'W';
+
+      out.mg.style.width = Math.min(100, Math.max(0, mp / 120 * 100)).toFixed(1) + '%';
+      out.mg.style.background = 'var(--' + (sm === 'safe' ? 'safe' : sm === 'warn' ? 'warn' : 'bad') + ')';
+      out.mnote.innerHTML = '합산 ' + num2(A) + 'A ÷ 상위 ' + st.main.at + 'AT = <b>' + num1(mp) + '%</b> · ' + stateWord(sm);
+
+      fillInputs();
+      chipsOn();
+    }
+
+    function save(b){
+      set(b + '.w', st[b].w); set(b + '.total', st[b].total);
+      set(b + '.perRow', st[b].perRow); set(b + '.rows', st[b].rows);
+      set(b + '.at', st[b].at);
+    }
+
+    function bind(branch, ids){
+      var b = st[branch];
+      el[ids.w].addEventListener('input', function(){
+        var v = clampInt(this.value, 0, 5000, 0);
+        b.w = v; set(branch + '.w', v); render();
+      });
+      el[ids.n].addEventListener('input', function(){
+        syncFromTotal(b, this.value); save(branch); render();
+      });
+      el[ids.pr].addEventListener('input', function(){
+        syncFromPerRow(b, this.value); save(branch); render();
+      });
+      el[ids.rr].addEventListener('input', function(){
+        syncFromRows(b, this.value); save(branch); render();
+      });
+      el[ids.at].addEventListener('input', function(){
+        var v = clampInt(this.value, 0, 1200, 0);
+        b.at = v; set(branch + '.at', v); render();
+      });
+    }
+    bind('b1', {w:'w1', n:'n1', pr:'pr1', rr:'rr1', at:'at1'});
+    bind('b2', {w:'w2', n:'n2', pr:'pr2', rr:'rr2', at:'at2'});
+
+    el.atm.addEventListener('input', function(){
+      var v = clampInt(this.value, 0, 2000, 0);
+      st.main.at = v; set('main.at', v); render();
+    });
+
+    // 스텝 버튼
+    var steps = document.querySelectorAll('.step');
+    for (var i = 0; i < steps.length; i++){
+      steps[i].addEventListener('click', function(){
+        var t = this.getAttribute('data-t'), d = Number(this.getAttribute('data-step'));
+        var br = t === 'n1' ? st.b1 : st.b2;
+        syncFromTotal(br, br.total + d);
+        save(t === 'n1' ? 'b1' : 'b2');
+        render();
+      });
+    }
+    // 와트 칩
+    function bindChips(boxId, attr, apply){
+      var box = $(boxId);
+      if (!box) return;
+      var bs = box.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++){
+        bs[i].addEventListener('click', function(){
+          apply(Number(this.getAttribute(attr)));
+        });
+      }
+    }
+    bindChips('cw1', 'data-w', function(v){ st.b1.w = v; set('b1.w', v); render(); });
+    bindChips('cw2', 'data-w', function(v){ st.b2.w = v; set('b2.w', v); render(); });
+    bindChips('ca1', 'data-at', function(v){ st.b1.at = v; set('b1.at', v); render(); });
+    bindChips('ca2', 'data-at', function(v){ st.b2.at = v; set('b2.at', v); render(); });
+    bindChips('cam', 'data-atm', function(v){ st.main.at = v; set('main.at', v); render(); });
+
+    // 리셋 (두 번 눌러 확인)
+    var armed = false, timer = null;
+    out.reset.addEventListener('click', function(){
+      if (!armed){
+        armed = true;
+        out.reset.classList.add('arm');
+        out.reset.textContent = '한 번 더 누르면 복원됩니다';
+        timer = setTimeout(function(){
+          armed = false; out.reset.classList.remove('arm');
+          out.reset.textContent = '기본값(검토 6) 복원';
+        }, 3000);
+        return;
+      }
+      clearTimeout(timer); armed = false;
+      out.reset.classList.remove('arm');
+      out.reset.textContent = '기본값(검토 6) 복원';
+      Object.assign(st.b1, DEFAULTS.b1);
+      Object.assign(st.b2, DEFAULTS.b2);
+      st.main.at = DEFAULTS.main.at;
+      del('b1.w'); del('b1.total'); del('b1.perRow'); del('b1.rows'); del('b1.at');
+      del('b2.w'); del('b2.total'); del('b2.perRow'); del('b2.rows'); del('b2.at');
+      del('main.at');
+      render();
+    });
+
+    render();
+  })();
+}
+</script>
+</body>
+</html>

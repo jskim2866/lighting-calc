@@ -1,0 +1,13 @@
+{
+  "appId": "com.jskim2866.lightingcalc",
+  "appName": "조명 부하 계산기",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#ece6d8",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

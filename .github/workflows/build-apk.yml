@@ -1,0 +1,99 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 조명 부하 계산기 APK 빌드
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-cap6.2.4-${{ hashFiles('package.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-cap6.2.4-
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Apply app icon, splash and app name
+        run: bash scripts/apply-android-assets.sh
+
+      - name: Sync web assets into Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/lighting-calc.apk
+          ls -l dist
+          echo "APK_SHA256=$(sha256sum dist/lighting-calc.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
+          echo "APK_SIZE=$(du -h dist/lighting-calc.apk | cut -f1)" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighting-calc-apk
+          path: dist/lighting-calc.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 조명 부하 계산기 v1.0.0
+          make_latest: true
+          fail_on_unmatched_files: true
+          body: |
+            분전반 조명 부하 계산기 — 안드로이드 설치용 APK
+
+            **설치 방법**
+            1. 아래 `lighting-calc.apk` 를 폰에서 내려받습니다.
+            2. 내려받은 파일을 눌러 설치합니다.
+            3. "출처를 알 수 없는 앱" 설치가 막혀 있으면, 안내창의 설정으로 들어가 이 앱(브라우저·파일 앱)의 설치 허용을 켜 주세요.
+
+            - 버전: 1.0.0
+            - 크기: ${{ env.APK_SIZE }}
+            - SHA-256: `${{ env.APK_SHA256 }}`
+            - 빌드: GitHub Actions 자동 빌드 (커밋 ${{ github.sha }})
+          files: dist/lighting-calc.apk
