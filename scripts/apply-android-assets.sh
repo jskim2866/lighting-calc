@@ -40,7 +40,39 @@ open(path, "w", encoding="utf-8").write(xml)
 print(xml)
 PY
 
-# 4) 확인
+# 4) 고정 서명 키 — 빌드할 때마다 같은 키로 서명해, 새 APK가 기존 설치 위에 그대로 업데이트되도록 한다.
+#    (기본값은 빌드하는 기계마다 새 디버그 키를 만들어 서명이 충돌한다)
+GRADLE="android/app/build.gradle"
+if ! grep -q 'lighting-calc.keystore' "$GRADLE"; then
+  cat >> "$GRADLE" <<'GRADLE'
+
+// 저장소에 함께 둔 고정 디버그 서명 키 (업데이트가 기존 설치 위에 덮어 설치되도록)
+android {
+    signingConfigs {
+        debug {
+            storeFile rootProject.file("../keystore/lighting-calc.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+            storeType "PKCS12"
+        }
+    }
+}
+GRADLE
+fi
+
+# 5) 앱 버전 표기 (package.json version 과 맞춤)
+VERSION=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
+python3 - "$GRADLE" "$VERSION" <<'PY'
+import re, sys
+path, version = sys.argv[1], sys.argv[2]
+s = open(path, encoding="utf-8").read()
+s = re.sub(r'versionName\s+"[^"]*"', 'versionName "%s"' % version, s, count=1)
+open(path, "w", encoding="utf-8").write(s)
+print("versionName:", version)
+PY
+
+# 6) 확인
 echo "--- 아이콘 리소스 ---"
 find "$RES" -name 'ic_launcher*' -o -name 'splash.png' | sort
 echo "--- app_name ---"

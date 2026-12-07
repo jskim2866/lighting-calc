@@ -37,7 +37,8 @@
 | `capacitor.config.json` | `appId: com.jskim2866.lightingcalc`, `appName: 조명 부하 계산기` |
 | `assets/icon.png` | 원본 아이콘 (1024×1024) |
 | `assets/android/` | 안드로이드 리소스 오버레이 — `mipmap-*`(48~192px) 아이콘, 적응형 아이콘(`mipmap-anydpi-v26`), `mipmap-*` 전경(108dp), `drawable-*/splash.png` |
-| `scripts/apply-android-assets.sh` | 생성된 `android/` 에 위 리소스를 덮어쓰고 `strings.xml` 의 앱 이름을 맞춤 |
+| `scripts/apply-android-assets.sh` | 생성된 `android/` 에 위 리소스를 덮어쓰고 `strings.xml` 의 앱 이름, 서명 키, 버전 표기를 맞춤 |
+| `keystore/lighting-calc.keystore` | 고정 디버그 서명 키. 빌드하는 기계마다 키가 달라지면 새 APK가 기존 앱 위에 설치되지 않는다(서명 충돌). 그래서 저장소에 함께 둔다 — 비밀번호·결제 정보를 다루지 않는 개인용 앱이다. |
 
 `android/` 폴더는 빌드할 때마다 새로 생성되므로 저장소에 넣지 않습니다(`.gitignore`).
 
