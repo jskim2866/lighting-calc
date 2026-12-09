@@ -151,6 +151,18 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
 #dg .arw{fill:var(--ink)}
 #dg .note{font-size:8.4px;fill:var(--dim)}
 
+/* ---------- power factor ---------- */
+.pfcard{padding:12px 14px 13px}
+.pftop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pftop .kick{display:block;font-family:var(--f-num);font-size:9.5px;letter-spacing:.12em;color:var(--dim);margin-bottom:2px}
+.pftop h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.pftop h2 em{font-style:normal;font-family:var(--f-num);font-size:9.5px;font-weight:700;color:var(--dim);margin-left:4px;letter-spacing:.02em}
+.pfcard .chips{margin-top:9px}
+.pfcard .chips button em{font-style:normal;font-size:9px;font-weight:700;color:var(--dim);margin-left:3px;letter-spacing:0}
+.pfcard .chips button.on em{color:rgba(255,255,255,.9)}
+.pfnote{margin-top:9px;font-family:var(--f-num);font-size:10.5px;letter-spacing:.01em;color:var(--dim)}
+.pfnote b{color:var(--ink);font-weight:800}
+
 /* ---------- branch card ---------- */
 .bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;background:var(--steel);color:var(--steel-ink);border-radius:var(--radius) var(--radius) 0 0;position:relative;overflow:hidden}
 .bhead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 6px);opacity:.35}
@@ -231,7 +243,7 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
 <header class="top">
   <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">220V 1Ø</span></div>
   <h1>분전반 <span>조명 부하</span> 계산기</h1>
-  <div class="badge"><i></i>역률 <b>100% (1.0)</b> 고정 · <b>220V 단상</b> 기준</div>
+  <div class="badge"><i></i>역률 <b id="badgePf">100% (1.0)</b> · <b>220V 단상</b> 기준</div>
 </header>
 
 <main>
@@ -242,6 +254,22 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
   </section>
 
   <div class="side">
+    <section class="card pfcard">
+      <div class="pftop">
+        <div>
+          <span class="kick">전체 계통</span>
+          <h2>역률 <em>Power Factor</em></h2>
+        </div>
+        <div class="numbox"><input id="pf" type="text" inputmode="decimal" autocomplete="off"><span class="u">PF</span></div>
+      </div>
+      <div class="chips" id="cpf">
+        <button data-pf="1">1.0<em>기본</em></button>
+        <button data-pf="0.95">0.95<em>실물 명판</em></button>
+        <button data-pf="0.9">0.90</button>
+      </div>
+      <div class="pfnote" id="pfnote">I = W ÷ 220V · 역률 1.0</div>
+    </section>
+
     <section class="card">
       <div class="bhead">
         <div class="bnm">
@@ -329,7 +357,7 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
     </section>
 
     <section class="card sum">
-      <div class="sumhead"><h2>합산 · 상위 차단기</h2><span>역률 1.0</span></div>
+      <div class="sumhead"><h2>합산 · 상위 차단기</h2><span id="sumPf">역률 1.0</span></div>
       <div class="totgrid">
         <div class="tot"><span class="cap">합산 부하</span><b id="totW">6,900 W</b><b class="small" id="totKw">6.90 kW</b></div>
         <div class="tot"><span class="cap">합산 전류</span><b id="totA">31.36 A</b><b class="small" id="totA2">줄등 9.55 + 투광등 21.82</b></div>
@@ -357,7 +385,8 @@ var V = 220;
 var DEFAULTS = {
   b1: {w:35, total:60, perRow:10, rows:6, at:15},
   b2: {w:200, total:24, perRow:4, rows:6, at:30},
-  main: {at:100}
+  main: {at:100},
+  pf: 1
 };
 
 function clampInt(v, lo, hi, dflt){
@@ -367,12 +396,24 @@ function clampInt(v, lo, hi, dflt){
   if (n > hi) n = hi;
   return n;
 }
-function calcBranch(b){
+function calcBranch(b, pf){
   var W = b.w * b.total;
-  var A = W / V;
+  var p = (pf > 0) ? pf : 1;
+  var A = W / (V * p);
   var pct = (b.at > 0) ? (A / b.at) * 100 : 0;
   return {W: W, A: A, pct: pct};
 }
+/* 역률: 0.5~1.0, 소수 둘째 자리까지 */
+function clampPf(v, dflt){
+  var f = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, ''));
+  if (!isFinite(f) || f <= 0) f = (dflt === undefined ? 1 : dflt);
+  if (f > 1) f = 1;
+  if (f < 0.5) f = 0.5;
+  return Math.round(f * 100) / 100;
+}
+function pfText(pf){ return pf === 1 ? '1.0' : pf.toFixed(2); }
+function pfVolt(pf){ return String(Math.round(V * pf)); }
+function pfDivisor(pf){ return pf === 1 ? '220V' : '(220V × ' + pfText(pf) + ')'; }
 function statusOf(pct){
   if (pct >= 100) return 'over';
   if (pct >= 80) return 'warn';
@@ -499,7 +540,7 @@ function branchRow(y0, b, c, s, idx, name, kind){
 }
 
 function buildSVG(st){
-  var c1 = calcBranch(st.b1), c2 = calcBranch(st.b2);
+  var c1 = calcBranch(st.b1, st.pf), c2 = calcBranch(st.b2, st.pf);
   var W = c1.W + c2.W, A = c1.A + c2.A;
   var mp = st.main.at > 0 ? (A / st.main.at) * 100 : 0;
   var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
@@ -540,7 +581,7 @@ function buildSVG(st){
   o += branchRow(280, st.b2, c2, s2, 2, '투광등', 'flood');
 
   // 하단 주석
-  o += '<text class="note" x="12" y="460">I = 총 전력(W) ÷ 220V · 역률 1.0 고정</text>';
+  o += '<text class="note" x="12" y="460">I = 총 전력(W) ÷ ' + (st.pf === 1 ? '220V' : '(220V × ' + pfText(st.pf) + ')') + ' · 역률 ' + pfText(st.pf) + '</text>';
   o += '<text class="note" x="348" y="460" text-anchor="end">검토 6 (최종 확정) 기준</text>';
   return o;
 }
@@ -567,20 +608,21 @@ if (typeof document !== 'undefined'){
         at: clampInt(get(name + '.at', DEFAULTS[name].at), 1, 1200, DEFAULTS[name].at)
       };
     }
-    var st = { b1: loadBranch('b1'), b2: loadBranch('b2'), main: { at: clampInt(get('main.at', 100), 1, 2000, 100) } };
+    var st = { b1: loadBranch('b1'), b2: loadBranch('b2'), main: { at: clampInt(get('main.at', 100), 1, 2000, 100) }, pf: clampPf(get('pf', 1)) };
 
     var $ = function(id){ return document.getElementById(id); };
     var el = {
       w1: $('w1'), n1: $('n1'), pr1: $('pr1'), rr1: $('rr1'), at1: $('at1'),
       w2: $('w2'), n2: $('n2'), pr2: $('pr2'), rr2: $('rr2'), at2: $('at2'),
-      atm: $('atm')
+      atm: $('atm'), pf: $('pf')
     };
     var out = {
       dg: $('dg'), pct1: $('pct1'), pct2: $('pct2'), sw1: $('sw1'), sw2: $('sw2'),
       f1: $('f1'), f2: $('f2'), tip1: $('tip1'), tip2: $('tip2'),
       totW: $('totW'), totKw: $('totKw'), totA: $('totA'), totA2: $('totA2'),
       barW1: $('barW1'), barW2: $('barW2'), lgW1: $('lgW1'), lgW2: $('lgW2'),
-      mg: $('mg'), mnote: $('mnote'), reset: $('reset')
+      mg: $('mg'), mnote: $('mnote'), reset: $('reset'),
+      badgePf: $('badgePf'), dsub: $('dsub'), sumPf: $('sumPf'), pfnote: $('pfnote')
     };
 
     // 계통도에서 차단기를 누르면 그 차단기 용량 입력창으로 이동
@@ -600,7 +642,7 @@ if (typeof document !== 'undefined'){
       var map = [
         ['w1', st.b1.w], ['n1', st.b1.total], ['pr1', st.b1.perRow], ['rr1', st.b1.rows], ['at1', st.b1.at],
         ['w2', st.b2.w], ['n2', st.b2.total], ['pr2', st.b2.perRow], ['rr2', st.b2.rows], ['at2', st.b2.at],
-        ['atm', st.main.at]
+        ['atm', st.main.at], ['pf', pfText(st.pf)]
       ];
       for (var i = 0; i < map.length; i++){
         var node = el[map[i][0]];
@@ -621,6 +663,11 @@ if (typeof document !== 'undefined'){
         var mb = cam.querySelectorAll('button');
         for (var j = 0; j < mb.length; j++) mb[j].classList.toggle('on', Number(mb[j].getAttribute('data-atm')) === st.main.at);
       }
+      var cpf = $('cpf');
+      if (cpf){
+        var pb = cpf.querySelectorAll('button');
+        for (var k = 0; k < pb.length; k++) pb[k].classList.toggle('on', Math.abs(Number(pb[k].getAttribute('data-pf')) - st.pf) < 0.0001);
+      }
     }
     function paintPct(node, pct, s){
       node.innerHTML = num1(pct) + '<small>%</small>';
@@ -633,13 +680,13 @@ if (typeof document !== 'undefined'){
         ? '과부하 — 지금 ' + num1(pct) + '% (' + at + 'AT 초과). 등을 줄이거나 차단기를 올리세요.'
         : '주의 — 연속부하 권장 한계(80%)를 넘었습니다. ' + at + 'AT 기준 ' + num1(pct) + '%';
     }
-    function formulaText(b, c, s, at){
-      return fmt(b.w) + 'W × ' + b.total + '개 = <b>' + fmt(c.W) + 'W</b> ÷ 220V = <b>' + num2(c.A) + 'A</b>' +
+    function formulaText(b, c, s, at, pf){
+      return fmt(b.w) + 'W × ' + b.total + '개 = <b>' + fmt(c.W) + 'W</b> ÷ ' + pfDivisor(pf) + ' = <b>' + num2(c.A) + 'A</b>' +
         '<br><b>' + num2(c.A) + 'A</b> ÷ ' + at + 'AT × 100 = <span class="hit ' + (s === 'safe' ? '' : s) + '">' + num1(c.pct) + '%</span>';
     }
 
     function render(){
-      var c1 = calcBranch(st.b1), c2 = calcBranch(st.b2);
+      var c1 = calcBranch(st.b1, st.pf), c2 = calcBranch(st.b2, st.pf);
       var W = c1.W + c2.W, A = c1.A + c2.A;
       var mp = st.main.at > 0 ? (A / st.main.at) * 100 : 0;
       var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
@@ -659,10 +706,17 @@ if (typeof document !== 'undefined'){
       out.sw2.className = 'stword' + (s2 === 'safe' ? '' : ' ' + s2);
       out.sw2.textContent = stateWord(s2) + ' · ' + st.b2.at + 'AT';
 
-      out.f1.innerHTML = formulaText(st.b1, c1, s1, st.b1.at);
-      out.f2.innerHTML = formulaText(st.b2, c2, s2, st.b2.at);
+      out.f1.innerHTML = formulaText(st.b1, c1, s1, st.b1.at, st.pf);
+      out.f2.innerHTML = formulaText(st.b2, c2, s2, st.b2.at, st.pf);
       paintTip(out.tip1, c1.pct, s1, st.b1.at);
       paintTip(out.tip2, c2.pct, s2, st.b2.at);
+
+      out.badgePf.textContent = Math.round(st.pf * 100) + '% (' + pfText(st.pf) + ')';
+      out.dsub.textContent = 'I = W ÷ ' + (st.pf === 1 ? '220' : '(220 × ' + pfText(st.pf) + ')');
+      out.sumPf.textContent = '역률 ' + pfText(st.pf);
+      out.pfnote.innerHTML = st.pf === 1
+        ? 'I = W ÷ <b>220V</b> · 역률 1.0'
+        : 'I = W ÷ (220V × ' + pfText(st.pf) + ') = W ÷ <b>' + pfVolt(st.pf) + 'V</b>';
 
       out.totW.textContent = fmt(W) + ' W';
       out.totKw.textContent = (W / 1000).toFixed(2) + ' kW';
@@ -716,6 +770,19 @@ if (typeof document !== 'undefined'){
       st.main.at = v; set('main.at', v); render();
     });
 
+    // 역률 (0.5 ~ 1.0)
+    function setPf(v){
+      var f = clampPf(v, st.pf);
+      if (f === st.pf) return;
+      st.pf = f; set('pf', f); render();
+    }
+    el.pf.addEventListener('input', function(){
+      var raw = parseFloat(String(this.value).replace(',', '.'));
+      if (!isFinite(raw) || raw <= 0) return;
+      setPf(raw);
+    });
+    el.pf.addEventListener('blur', function(){ this.value = pfText(st.pf); });
+
     // 스텝 버튼
     var steps = document.querySelectorAll('.step');
     for (var i = 0; i < steps.length; i++){
@@ -743,6 +810,7 @@ if (typeof document !== 'undefined'){
     bindChips('ca1', 'data-at', function(v){ st.b1.at = v; set('b1.at', v); render(); });
     bindChips('ca2', 'data-at', function(v){ st.b2.at = v; set('b2.at', v); render(); });
     bindChips('cam', 'data-atm', function(v){ st.main.at = v; set('main.at', v); render(); });
+    bindChips('cpf', 'data-pf', function(v){ setPf(v); });
 
     // 리셋 (두 번 눌러 확인)
     var armed = false, timer = null;
@@ -763,9 +831,10 @@ if (typeof document !== 'undefined'){
       Object.assign(st.b1, DEFAULTS.b1);
       Object.assign(st.b2, DEFAULTS.b2);
       st.main.at = DEFAULTS.main.at;
+      st.pf = DEFAULTS.pf;
       del('b1.w'); del('b1.total'); del('b1.perRow'); del('b1.rows'); del('b1.at');
       del('b2.w'); del('b2.total'); del('b2.perRow'); del('b2.rows'); del('b2.at');
-      del('main.at');
+      del('main.at'); del('pf');
       render();
     });
 

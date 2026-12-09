@@ -15,7 +15,7 @@
 
 > Android가 정식 스토어가 아닌 APK를 처음 설치할 때 나오는 경고이며, 이 앱은 인터넷 통신을 하지 않습니다.
 
-> 지금 저장소에 들어 있는 APK는 `v1.0.1` 릴리스(위 링크)이며, 아래 자동 빌드는 아직 켜지지 않았습니다.
+> 지금 저장소에 들어 있는 APK는 `v1.0.2` 릴리스(위 링크)이며, 아래 자동 빌드는 아직 켜지지 않았습니다.
 > 피클의 GitHub 연동에 **Workflows 권한**이 없어 워크플로우 파일만 푸시가 거부되기 때문입니다.
 > 권한이 켜지면 `.github/workflows/build-apk.yml` 을 올려 푸시할 때마다 자동 빌드·배포됩니다.
 
@@ -57,4 +57,4 @@ cd android && ./gradlew assembleDebug
 
 ## 버전 올리기
 
-`package.json` 의 `version`, 워크플로우의 `tag_name`(예: `v1.0.1`), Release 본문의 버전 표기를 함께 바꿔 푸시합니다.
+`package.json` 의 `version`, `android/app/build.gradle` 의 `versionCode`/`versionName`, 워크플로우의 `tag_name`(예: `v1.0.2`), Release 본문의 버전 표기를 함께 바꿔 푸시합니다.
