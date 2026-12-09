@@ -106,6 +106,9 @@ main{max-width:760px;margin:0 auto;padding:10px 13px calc(30px + env(safe-area-i
 .dtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 5px 2px}
 .dtop b{font-size:12px;font-weight:800;letter-spacing:.01em}
 .dtop span{font-family:var(--f-num);font-size:9.5px;color:var(--dim);white-space:nowrap}
+.numbox.flash{border-color:var(--amber);background:var(--paper);box-shadow:0 0 0 3px var(--amber-soft)}
+.dhint{padding:4px 5px 2px;font-size:10.5px;font-weight:600;color:var(--dim);text-align:right;letter-spacing:-.01em}
+.dhint b{color:var(--amber);font-weight:800}
 svg#dg{display:block;width:100%;height:auto;overflow:visible}
 #dg text{font-family:var(--f-read)}
 #dg .mono{font-family:var(--f-num)}
@@ -117,7 +120,14 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
 #dg .cnt{font-family:var(--f-read);font-size:12px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}
 #dg .st{font-size:10px;font-weight:800}
 #dg .wire{fill:none;stroke-width:3;stroke-linecap:round}
-#dg .bus{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round}
+#dg .busbar{fill:var(--wire);stroke:none}
+#dg .junc{fill:var(--wire);stroke:none}
+#dg .brk-g{cursor:pointer}
+#dg .brk-g:active .brk,#dg .brk-g:focus .brk{stroke:var(--amber)}
+#dg .tap{fill:none;stroke-width:2.6;stroke-linecap:round;stroke:var(--wire)}
+#dg .tap.safe-t{stroke:var(--safe)}
+#dg .tap.warn-t{stroke:var(--warn)}
+#dg .tap.over-t{stroke:var(--bad)}
 #dg .box{fill:var(--track);stroke:none}
 #dg .plate{fill:var(--paper);stroke:var(--line2);stroke-width:1}
 #dg .chipr{fill:var(--chip);stroke:var(--line);stroke-width:1}
@@ -227,7 +237,8 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
 <main>
   <section class="card dcard">
     <div class="dtop"><b>실시간 계통도</b><span id="dsub">I = W ÷ 220</span></div>
-    <svg id="dg" viewBox="0 0 360 472" role="img" aria-label="분전반 조명 부하 계통도"></svg>
+    <svg id="dg" viewBox="0 0 360 472" role="img" aria-label="분전반 조명 부하 계통도 — MCCB에서 내려온 모선에서 분기 1(15AT)과 분기 2(30AT)가 각각 따로 갈라지는 병렬 계통"></svg>
+    <div class="dhint">차단기를 누르면 용량(<b>AT</b>)을 바꿀 수 있습니다</div>
   </section>
 
   <div class="side">
@@ -262,7 +273,7 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
         </div>
 
         <div class="f">
-          <label for="at1">차단기 귀로 <em>AT</em></label>
+          <label for="at1">차단기 용량 <em>AT</em></label>
           <div class="numbox"><input id="at1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
           <div class="chips" id="ca1">
             <button data-at="10">10</button><button data-at="15">15</button><button data-at="20">20</button><button data-at="30">30</button><button data-at="40">40</button><button data-at="50">50</button>
@@ -305,7 +316,7 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
         </div>
 
         <div class="f">
-          <label for="at2">차단기 귀로 <em>AT</em></label>
+          <label for="at2">차단기 용량 <em>AT</em></label>
           <div class="numbox"><input id="at2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
           <div class="chips" id="ca2">
             <button data-at="10">10</button><button data-at="15">15</button><button data-at="20">20</button><button data-at="30">30</button><button data-at="40">40</button><button data-at="50">50</button>
@@ -327,7 +338,7 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
       <div class="legend"><span>줄등 <b id="lgW1">2,100W</b></span><span>투광등 <b id="lgW2">4,800W</b></span></div>
 
       <div class="f">
-        <label for="atm">상위 차단기 <em>AT</em></label>
+        <label for="atm">상위 차단기 용량 <em>AT</em></label>
         <div class="numbox"><input id="atm" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">AT</span></div>
         <div class="chips" id="cam">
           <button data-atm="100">100</button><button data-atm="225">225</button><button data-atm="400">400</button><button data-atm="630">630</button>
@@ -404,6 +415,9 @@ function num1(n){ return (Math.round(n * 10) / 10).toFixed(1); }
 function num2(n){ return (Math.round(n * 100) / 100).toFixed(2); }
 
 /* ============ DIAGRAM (pure) ============ */
+var BUS_X = 44;   // 세로 모선 중심
+var BRK_X = 58;   // 분기 차단기 왼쪽 끝 (모선 오른쪽에 떨어져 앉는다)
+
 function lamps(x0, stepMax, n, y, kind){
   var span = 348 - x0;
   var step = n <= 1 ? 0 : Math.min(stepMax, span / (n - 1));
@@ -427,12 +441,14 @@ function lamps(x0, stepMax, n, y, kind){
   return out;
 }
 
-function breaker(x, cy, at, s){
+function breaker(x, cy, at, s, target){
   var w = 38, h = 36;
   var y = cy - h / 2;
-  return '<rect class="brk" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/>' +
+  return '<g class="brk-g"' + (target ? ' data-target="' + target + '"' : '') + '>' +
+    '<rect class="brk" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/>' +
     '<text class="mono" x="' + (x + w / 2) + '" y="' + (cy - 1) + '" text-anchor="middle" font-size="13" font-weight="800" fill="var(--steel-ink)">' + at + '</text>' +
-    '<text class="mono" x="' + (x + w / 2) + '" y="' + (cy + 11) + '" text-anchor="middle" font-size="7" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>';
+    '<text class="mono" x="' + (x + w / 2) + '" y="' + (cy + 11) + '" text-anchor="middle" font-size="7" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>' +
+    '</g>';
 }
 
 function readout(x, y, w, cap, val, cls){
@@ -459,13 +475,15 @@ function branchRow(y0, b, c, s, idx, name, kind){
   var n = Math.min(Math.max(1, b.perRow), 10);
   var out = '';
   // 제목
-  out += '<text class="spec" x="72" y="' + (y0 + 10) + '">분기 ' + idx + '</text>';
-  out += '<text class="ttl" x="' + (idx === 1 ? 108 : 108) + '" y="' + (y0 + 10) + '">' + name + '</text>';
+  out += '<text class="spec" x="' + BRK_X + '" y="' + (y0 + 10) + '">분기 ' + idx + '</text>';
+  out += '<text class="ttl" x="' + (BRK_X + 42) + '" y="' + (y0 + 10) + '">' + name + '</text>';
   out += '<text class="spec" x="348" y="' + (y0 + 10) + '" text-anchor="end">' + (idx === 1 ? 'VCT 2.5SQ · 50m' : 'F-CV 6SQ/3C · 70m') + '</text>';
-  // 차단기 + 전선
-  out += breaker(25, wireY, b.at, s);
-  out += '<line class="wire ' + s + '-t" x1="63" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
-  out += lamps(104, 38, n, wireY, kind);
+  // 모선에서 갈라지는 분기 탭 → 분기 차단기 → 전선
+  out += '<circle class="junc" cx="' + BUS_X + '" cy="' + wireY + '" r="3.6"/>';
+  out += '<line class="tap ' + s + '-t" x1="' + (BUS_X + 3) + '" y1="' + wireY + '" x2="' + BRK_X + '" y2="' + wireY + '"/>';
+  out += breaker(BRK_X, wireY, b.at, s, idx === 1 ? 'at1' : 'at2');
+  out += '<line class="wire ' + s + '-t" x1="' + (BRK_X + 38) + '" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
+  out += lamps(108, 38, n, wireY, kind);
   // 개수 표시
   out += '<text class="cnt" x="72" y="' + (y0 + 86) + '">' + b.w + 'W × ' + b.total + '개\u00a0= ' + fmt(c.W) + 'W</text>';
   var arrange = (b.perRow * b.rows === b.total) ? (b.perRow + '개 × ' + b.rows + (idx === 1 ? '줄' : '개동')) : ('총 ' + b.total + '개');
@@ -492,10 +510,12 @@ function buildSVG(st){
   o += '<text class="cap" x="54" y="14">상위 간선</text>';
 
   // 메인 차단기
+  o += '<g class="brk-g" data-target="atm">';
   o += '<rect class="brk" x="10" y="26" width="68" height="56" rx="7"/>';
   o += '<text class="mono" x="44" y="42" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--steel-dim)" letter-spacing=".12em">MCCB</text>';
   o += '<text class="mono" x="44" y="64" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--steel-ink)">' + st.main.at + '</text>';
   o += '<text class="mono" x="44" y="75" text-anchor="middle" font-size="7" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>';
+  o += '</g>';
 
   // 합산 판독
   o += '<rect class="chipr" x="86" y="26" width="264" height="56" rx="8"/>';
@@ -508,10 +528,14 @@ function buildSVG(st){
   else if (s1 === 'warn' || s2 === 'warn'){ tagS = 'warn'; tagW = '분기\u00a0' + (s1 === 'warn' ? 1 : 2) + '\u00a0주의'; }
   o += '<text class="st ' + tagS + '-t" x="340" y="71" text-anchor="end">' + tagW + '</text>';
 
-  // 모선
-  o += '<line class="bus" x1="44" y1="82" x2="44" y2="320"/>';
+  // 세로 모선(Busbar): MCCB 아래로 내려오는 하나의 모선
+  o += '<rect class="busbar" x="' + (BUS_X - 3) + '" y="82" width="6" height="262" rx="3"/>';
+  o += '<g class="buslbl">' +
+    '<text class="spec" x="29" y="209" text-anchor="middle" font-size="9.4">모</text>' +
+    '<text class="spec" x="29" y="222" text-anchor="middle" font-size="9.4">선</text>' +
+    '</g>';
 
-  // 두 분기
+  // 두 분기 — 모선에서 각각 따로 갈라지는 병렬 분기
   o += branchRow(100, st.b1, c1, s1, 1, '줄등', 'line');
   o += branchRow(280, st.b2, c2, s2, 2, '투광등', 'flood');
 
@@ -558,6 +582,19 @@ if (typeof document !== 'undefined'){
       barW1: $('barW1'), barW2: $('barW2'), lgW1: $('lgW1'), lgW2: $('lgW2'),
       mg: $('mg'), mnote: $('mnote'), reset: $('reset')
     };
+
+    // 계통도에서 차단기를 누르면 그 차단기 용량 입력창으로 이동
+    function focusAt(id){
+      var n = $(id);
+      if (!n) return;
+      var box = n.parentNode;
+      if (box && box.classList) box.classList.add('flash');
+      setTimeout(function(){ if (box && box.classList) box.classList.remove('flash'); }, 1400);
+      try { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e){ n.scrollIntoView(); }
+      setTimeout(function(){
+        try { n.focus({ preventScroll: true }); n.select(); } catch (e){ n.focus(); }
+      }, 320);
+    }
 
     function fillInputs(){
       var map = [
@@ -608,6 +645,12 @@ if (typeof document !== 'undefined'){
       var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
 
       out.dg.innerHTML = buildSVG(st);
+      var tg = out.dg.querySelectorAll('.brk-g[data-target]');
+      for (var gi = 0; gi < tg.length; gi++){
+        tg[gi].addEventListener('click', function(){
+          focusAt(this.getAttribute('data-target'));
+        });
+      }
 
       paintPct(out.pct1, c1.pct, s1);
       paintPct(out.pct2, c2.pct, s2);
