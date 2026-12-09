@@ -1,6 +1,6 @@
 {
   "name": "lighting-calc",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "분전반 조명 부하 계산기 (Android / Capacitor)",
   "scripts": {
