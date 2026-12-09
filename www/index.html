@@ -236,17 +236,92 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
 .reset:active{background:var(--track)}
 .reset.arm{border-color:var(--bad);color:var(--bad);background:rgba(196,56,34,.07)}
 .foot{text-align:center;font-size:10.5px;color:var(--dim);font-family:var(--f-num);padding:2px 0 0;letter-spacing:.02em}
+
+/* ---------- v1.0.3 · 간선 · 전선 선정 ---------- */
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tabs{display:flex;gap:5px;margin:11px 0 0;padding:4px;background:var(--track);border:1px solid var(--line);border-radius:14px}
+.tabs button{flex:1;min-width:0;border:0;background:transparent;color:var(--dim);font-family:var(--f-read);font-size:13px;font-weight:800;letter-spacing:-.01em;padding:10px 6px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(40,34,20,.13)}
+@media (prefers-color-scheme: dark){.tabs button.on{background:var(--steel);color:var(--amber);box-shadow:none}}
+@media (min-width:860px){.tabs{max-width:560px}}
+main[hidden]{display:none!important}
+
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:11px;padding:9px 6px;font-family:var(--f-read);font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.2;letter-spacing:-.01em}
+.seg button em{display:block;margin-top:3px;font-style:normal;font-family:var(--f-num);font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.03em}
+.seg button:active{transform:scale(.98)}
+.seg button.on{background:var(--steel);border-color:var(--steel);color:var(--steel-ink)}
+.seg button.on em{color:var(--steel-dim)}
+.chips button em{font-style:normal;font-size:9px;font-weight:700;color:var(--dim);margin-left:3px;letter-spacing:0}
+.chips button.on em{color:rgba(255,255,255,.9)}
+.pull{grid-column:1/-1;border:1.5px dashed var(--line2);background:transparent;color:var(--amber);font-family:var(--f-read);font-size:12.5px;font-weight:800;padding:9px 8px;border-radius:11px;cursor:pointer;letter-spacing:-.01em}
+.pull:active{background:var(--amber-soft)}
+.pull.ok{border-style:solid;border-color:var(--safe);color:var(--safe);background:rgba(15,133,89,.08)}
+
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0 2px}
+.pick>div{background:var(--track);border-radius:12px;padding:9px 11px;min-width:0}
+.pick .hero{grid-column:1/-1;background:var(--steel);color:var(--steel-ink)}
+.pick span{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .hero span{color:var(--steel-dim)}
+.pick b{display:block;font-family:var(--f-num);font-size:20px;font-weight:800;line-height:1.25;margin-top:2px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .hero b{font-size:29px;color:var(--steel-ink)}
+.pick b em{font-style:normal;font-size:11px;font-weight:700;color:var(--dim);margin-left:3px}
+.pick .hero b em{font-size:13px;color:var(--amber)}
+
+.vdrop{position:relative;height:12px;border-radius:7px;background:var(--track);overflow:hidden;margin:12px 0 4px}
+.vdrop i{display:block;height:100%;width:0;border-radius:7px;background:var(--safe);transition:width .18s ease,background .18s}
+.vdrop u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--line2)}
+
+.rlist{display:grid;margin-top:2px}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px dashed var(--line)}
+.rrow span{font-size:11.5px;color:var(--dim);font-weight:700;flex:none}
+.rrow b{font-family:var(--f-num);font-size:12.5px;font-weight:800;text-align:right;letter-spacing:-.01em;word-break:keep-all}
+.tip.safe{background:rgba(15,133,89,.10);color:var(--safe)}
+
+.tblcard{padding:0;overflow:hidden}
+.tblcard summary{padding:13px 14px;font-size:13.5px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tblcard summary::-webkit-details-marker{display:none}
+.tblcard summary em{font-style:normal;font-family:var(--f-num);font-size:9.5px;font-weight:700;color:var(--dim);margin-left:5px;letter-spacing:.02em}
+.tblcard summary::after{content:"▾";color:var(--dim);font-size:11px;flex:none}
+.tblcard[open] summary::after{content:"▴"}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 6px 8px}
+table.fcv{border-collapse:collapse;width:100%;min-width:326px;font-family:var(--f-num);font-size:10px}
+table.fcv th,table.fcv td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+table.fcv th{font-size:8.6px;font-weight:700;color:var(--dim);background:var(--track);letter-spacing:.01em}
+table.fcv tr.hit td{background:var(--amber-soft);font-weight:800}
+table.fcv tr.hit td:nth-child(4){color:var(--amber)}
+.tblnote{padding:0 14px 12px;font-size:10.5px;line-height:1.55;color:var(--dim)}
+
+svg#fg{display:block;width:100%;height:auto;overflow:visible}
+#fg text{font-family:var(--f-read)}
+#fg .mono{font-family:var(--f-num)}
+#fg .cap{font-size:8.8px;fill:var(--dim);letter-spacing:.02em}
+#fg .val{font-family:var(--f-num);font-size:12.5px;font-weight:700;fill:var(--ink)}
+#fg .note{font-size:8.4px;fill:var(--dim)}
+#fg .chipr{fill:var(--chip);stroke:var(--line);stroke-width:1}
+#fg .brk{fill:var(--brk);stroke:var(--brk-line);stroke-width:1}
+#fg .wire{fill:none;stroke:var(--wire);stroke-width:2.2;stroke-linecap:round}
+#fg .pe{fill:none;stroke:var(--safe);stroke-width:1.5;stroke-dasharray:4 3;stroke-linecap:round}
+#fg .dim{stroke:var(--line2);stroke-width:1}
+#fg .loadbox{fill:var(--paper);stroke:var(--line2);stroke-width:1}
+#fg .safe-t{fill:var(--safe)}
+#fg .warn-t{fill:var(--warn)}
+#fg .over-t{fill:var(--bad)}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">220V 1Ø</span></div>
+  <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">v1.0.3</span></div>
   <h1>분전반 <span>조명 부하</span> 계산기</h1>
   <div class="badge"><i></i>역률 <b id="badgePf">100% (1.0)</b> · <b>220V 단상</b> 기준</div>
+  <nav class="tabs" aria-label="화면 전환">
+    <button class="on" data-view="load" aria-pressed="true">부하 계산</button>
+    <button data-view="feed" aria-pressed="false">간선 · 전선 선정</button>
+  </nav>
 </header>
 
-<main>
+<main id="view-load">
   <section class="card dcard">
     <div class="dtop"><b>실시간 계통도</b><span id="dsub">I = W ÷ 220</span></div>
     <svg id="dg" viewBox="0 0 360 472" role="img" aria-label="분전반 조명 부하 계통도 — MCCB에서 내려온 모선에서 분기 1(15AT)과 분기 2(30AT)가 각각 따로 갈라지는 병렬 계통"></svg>
@@ -376,6 +451,127 @@ svg#dg{display:block;width:100%;height:auto;overflow:visible}
       <div class="mnote" id="mnote"></div>
       <button class="reset" id="reset">기본값(검토 6) 복원</button>
     </section>
+  </div>
+</main>
+
+<main id="view-feed" hidden>
+  <section class="card dcard fdcard">
+    <div class="dtop"><b>간선 계통도</b><span id="fxDsub">단상 220V · 2C</span></div>
+    <svg id="fg" viewBox="0 0 360 182" role="img" aria-label="간선 계통도 — 상위 차단기에서 F-CV 간선을 거쳐 부하로 가는 계통"></svg>
+    <div class="dhint">거리(<b>m</b>)가 길면 굵기를 <b>한 단계씩</b> 올립니다</div>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <div class="bhead">
+        <div class="bnm">
+          <span class="tag">조건</span><h2>간선 조건</h2>
+          <span class="wire-spec" id="fxSpec">단상 220V · 2C · 50 m</span>
+        </div>
+      </div>
+      <div class="bbody">
+        <div class="f first">
+          <label>방식</label>
+          <div class="seg" id="fxPhase">
+            <button data-phase="1p">단상 220V<em>2C · 220V 기준</em></button>
+            <button data-phase="3p">3상 380V<em>4C · 380V 기준</em></button>
+          </div>
+        </div>
+
+        <div class="f">
+          <label for="fxKw">부하 용량 <em>kW</em></label>
+          <div class="numbox"><input id="fxKw" type="text" inputmode="decimal" autocomplete="off"><span class="u">kW</span></div>
+          <div class="chips" id="fxKwChips">
+            <button data-kw="3">3</button><button data-kw="5">5</button><button data-kw="10">10</button><button data-kw="20">20</button><button data-kw="30">30</button><button data-kw="50">50</button>
+          </div>
+        </div>
+
+        <div class="f">
+          <label for="fxA">부하 전류 <em>A · kW와 서로 맞춤</em></label>
+          <div class="numbox"><input id="fxA" type="text" inputmode="decimal" autocomplete="off"><span class="u">A</span></div>
+          <button class="pull" id="fxPull" type="button">조명 계산기 합산 불러오기</button>
+        </div>
+
+        <div class="f">
+          <label for="fxM">거리 <em>편도 m</em></label>
+          <div class="numbox"><input id="fxM" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">m</span></div>
+          <div class="chips" id="fxMChips">
+            <button data-m="30">30</button><button data-m="50">50</button><button data-m="100">100</button><button data-m="150">150</button><button data-m="200">200</button>
+          </div>
+        </div>
+
+        <div class="f">
+          <label for="fxLim">허용 전압강하 <em>%</em></label>
+          <div class="numbox"><input id="fxLim" type="text" inputmode="decimal" autocomplete="off"><span class="u">%</span></div>
+          <div class="chips" id="fxLimChips">
+            <button data-lim="3">3<em>조명·간선</em></button>
+            <button data-lim="5">5<em>여유</em></button>
+          </div>
+        </div>
+
+        <div class="pfnote" id="fxPfNote">역률 1.0 · I = 6.90 kW ÷ 220V = 31.36 A</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="bhead">
+        <div class="bnm">
+          <span class="tag">간선</span><h2 id="fxPickTitle">F-CV 10SQ / 2C</h2>
+          <span class="wire-spec" id="fxHeadSpec">단상 220V · 2C · 50 m · 31.36 A</span>
+        </div>
+        <div class="pctwrap">
+          <div class="pct" id="fxPct">2.5<small>%</small></div>
+          <span class="stword" id="fxPctWord">전압강하 여유</span>
+        </div>
+      </div>
+      <div class="bbody">
+        <div class="pick">
+          <div class="hero"><span>최종 추천 굵기 · F-CV</span><b id="fxSq">10<em>SQ / 2C</em></b></div>
+          <div><span>추천 차단기</span><b id="fxAt">40<em>AT</em></b></div>
+          <div><span>접지선 GV</span><b id="fxGv">10<em>㎟</em></b></div>
+        </div>
+        <div class="vdrop"><i id="fxVbar"></i><u id="fxVtick" style="left:50%"></u></div>
+        <div class="mnote" id="fxVmnote"></div>
+        <div class="rlist">
+          <div class="rrow"><span>부하</span><b id="fxRLoad">6.90 kW · 31.36 A</b></div>
+          <div class="rrow"><span>표 기준 차단기</span><b id="fxRAt">40 AT · 6SQ</b></div>
+          <div class="rrow"><span>전류 기준 굵기</span><b id="fxRSq">6SQ · 허용 41 A (2C)</b></div>
+          <div class="rrow"><span>거리 보정</span><b id="fxRDv">50 m → 4.23% → 10SQ</b></div>
+          <div class="rrow"><span>전압강하</span><b id="fxRDrop">5.58 V · 2.54% / 3%</b></div>
+          <div class="rrow"><span>접지선 (KEC 142.3.2)</span><b id="fxRGv">10 ㎟</b></div>
+        </div>
+        <div class="formula" id="fxFormula"></div>
+        <div class="tip" id="fxTip"></div>
+      </div>
+    </section>
+
+    <details class="card tblcard" id="fxTblCard">
+      <summary><span>F-CV 선정표 <em>0.6/1kV</em></span></summary>
+      <div class="tblwrap">
+        <table class="fcv" id="fxTbl">
+          <thead><tr><th>단상<br>kW</th><th>3상<br>kW</th><th>차단기<br>A</th><th>SQ</th><th>2C<br>A</th><th>4C<br>A</th></tr></thead>
+          <tbody>
+            <tr data-sq="2.5"><td>~3</td><td>~10</td><td>20</td><td>2.5</td><td>24</td><td>20</td></tr>
+            <tr data-sq="4"><td>~5</td><td>~15</td><td>30</td><td>4</td><td>32</td><td>26</td></tr>
+            <tr data-sq="6"><td>~7</td><td>~20</td><td>40</td><td>6</td><td>41</td><td>34</td></tr>
+            <tr data-sq="10"><td>~10</td><td>~30</td><td>50~60</td><td>10</td><td>57</td><td>46</td></tr>
+            <tr data-sq="16"><td>~13</td><td>~40</td><td>75</td><td>16</td><td>76</td><td>62</td></tr>
+            <tr data-sq="25"><td>~18</td><td>~55</td><td>100</td><td>25</td><td>101</td><td>82</td></tr>
+            <tr data-sq="35"><td>~22</td><td>~70</td><td>125</td><td>35</td><td>125</td><td>101</td></tr>
+            <tr data-sq="50"><td>~26</td><td>~85</td><td>150</td><td>50</td><td>150</td><td>123</td></tr>
+            <tr data-sq="70"><td>~35</td><td>~110</td><td>175~200</td><td>70</td><td>192</td><td>157</td></tr>
+            <tr data-sq="95"><td>~42</td><td>~135</td><td>225</td><td>95</td><td>232</td><td>190</td></tr>
+            <tr data-sq="120"><td>~48</td><td>~155</td><td>250</td><td>120</td><td>269</td><td>219</td></tr>
+            <tr data-sq="150"><td>~58</td><td>~180</td><td>300</td><td>150</td><td>309</td><td>253</td></tr>
+            <tr data-sq="185"><td>~68</td><td>~205</td><td>350</td><td>185</td><td>353</td><td>289</td></tr>
+            <tr data-sq="240"><td>~80</td><td>~240</td><td>400</td><td>240</td><td>415</td><td>340</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tblnote">표는 참고용입니다. 다조 포설· 관로·주위온도 보정은 표에 없으니 현장 시방과 포설 조건을 함께 확인하세요. 전류로 고르기 때문에 표의 kW와 한 단계 다를 수 있습니다.</div>
+    </details>
+
+    <div class="foot">ΔV = 35.6(단상) · 30.8(3상) × L × I ÷ (1000 × SQ) · KEC 142.3.2</div>
   </div>
 </main>
 
@@ -734,7 +930,15 @@ if (typeof document !== 'undefined'){
 
       fillInputs();
       chipsOn();
+      if (window.LLCFeed && window.LLCFeed.refresh) window.LLCFeed.refresh();
     }
+
+    // 간선 선정 화면이 읽어 가는 값 (합산 부하·전류·역률)
+    window.LLC = {
+      pf: function(){ return st.pf; },
+      totalW: function(){ return calcBranch(st.b1, st.pf).W + calcBranch(st.b2, st.pf).W; },
+      totalA: function(){ return calcBranch(st.b1, st.pf).A + calcBranch(st.b2, st.pf).A; }
+    };
 
     function save(b){
       set(b + '.w', st[b].w); set(b + '.total', st[b].total);
@@ -841,6 +1045,367 @@ if (typeof document !== 'undefined'){
     render();
   })();
 }
+</script>
+
+<script>
+/* ============ 간선 · 전선 선정 (v1.0.3) ============ */
+(function(){
+  if (typeof document === 'undefined') return;
+
+  /* F-CV(0.6/1kV) 전력케이블 기준 허용전류·차단기 선정표 (첨부 표 그대로) */
+  var FCV = [
+    {kw1:3,  kw3:10,  at:'20',      atMin:20,  atMax:20,  sq:2.5, a2:24,  a4:20},
+    {kw1:5,  kw3:15,  at:'30',      atMin:30,  atMax:30,  sq:4,   a2:32,  a4:26},
+    {kw1:7,  kw3:20,  at:'40',      atMin:40,  atMax:40,  sq:6,   a2:41,  a4:34},
+    {kw1:10, kw3:30,  at:'50~60',   atMin:50,  atMax:60,  sq:10,  a2:57,  a4:46},
+    {kw1:13, kw3:40,  at:'75',      atMin:75,  atMax:75,  sq:16,  a2:76,  a4:62},
+    {kw1:18, kw3:55,  at:'100',     atMin:100, atMax:100, sq:25,  a2:101, a4:82},
+    {kw1:22, kw3:70,  at:'125',     atMin:125, atMax:125, sq:35,  a2:125, a4:101},
+    {kw1:26, kw3:85,  at:'150',     atMin:150, atMax:150, sq:50,  a2:150, a4:123},
+    {kw1:35, kw3:110, at:'175~200', atMin:175, atMax:200, sq:70,  a2:192, a4:157},
+    {kw1:42, kw3:135, at:'225',     atMin:225, atMax:225, sq:95,  a2:232, a4:190},
+    {kw1:48, kw3:155, at:'250',     atMin:250, atMax:250, sq:120, a2:269, a4:219},
+    {kw1:58, kw3:180, at:'300',     atMin:300, atMax:300, sq:150, a2:309, a4:253},
+    {kw1:68, kw3:205, at:'350',     atMin:350, atMax:350, sq:185, a2:353, a4:289},
+    {kw1:80, kw3:240, at:'400',     atMin:400, atMax:400, sq:240, a2:415, a4:340}
+  ];
+  var GV = [2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
+  var K = 'llc.';
+
+  function get(k, d){ try { var v = localStorage.getItem(K + k); return v === null ? d : v; } catch (e){ return d; } }
+  function set(k, v){ try { localStorage.setItem(K + k, String(v)); } catch (e){} }
+
+  function fmt(n){ n = Math.round(n); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function num1(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+  function num2(n){ return (Math.round(n * 100) / 100).toFixed(2); }
+  function trimNum(n){ return String(Math.round(n * 1000) / 1000); }
+  function pfText(p){ return p === 1 ? '1.0' : p.toFixed(2); }
+
+  function pf(){ return (window.LLC && window.LLC.pf()) ? window.LLC.pf() : 1; }
+  function baseV(ph){ return ph === '1p' ? 220 : 380; }
+  function coef(ph){ return ph === '1p' ? 35.6 : 30.8; }
+  function amps(kw, ph){ var p = pf() || 1; return ph === '1p' ? kw * 1000 / (220 * p) : kw * 1000 / (Math.sqrt(3) * 380 * p); }
+  function kwOf(a, ph){ var p = pf() || 1; return ph === '1p' ? a * 220 * p / 1000 : a * Math.sqrt(3) * 380 * p / 1000; }
+  function clampNum(v, lo, hi, dflt){
+    var f = parseFloat(String(v).replace(',', '.').replace(/[^0-9.]/g, ''));
+    if (!isFinite(f)) f = dflt;
+    if (f < lo) f = lo;
+    if (f > hi) f = hi;
+    return Math.round(f * 1000) / 1000;
+  }
+  function clampInt(v, lo, hi, dflt){
+    var n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+    if (!isFinite(n)) n = dflt;
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+  /* KEC 142.3.2 표 142.3-1: S≤16 → S, 16<S≤35 → 16, S>35 → S/2 (표준 굵기로 올림) */
+  function gvFor(sq){
+    var need = sq <= 16 ? sq : (sq <= 35 ? 16 : sq / 2);
+    for (var i = 0; i < GV.length; i++) if (GV[i] >= need - 1e-9) return GV[i];
+    return GV[GV.length - 1];
+  }
+
+  var savedKw = get('fx.kw', null);
+  var fx = {
+    phase: get('fx.phase', '1p') === '3p' ? '3p' : '1p',
+    kw: savedKw === null
+      ? Math.round(((window.LLC ? window.LLC.totalW() : 6900)) / 10) / 100
+      : clampNum(savedKw, 0, 2000, 6.9),
+    m: clampInt(get('fx.m', 50), 0, 2000, 50),
+    lim: clampNum(get('fx.lim', 3), 0.5, 15, 3)
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var E = {
+    kw: $('fxKw'), a: $('fxA'), m: $('fxM'), lim: $('fxLim'), pull: $('fxPull'),
+    spec: $('fxSpec'), dsub: $('fxDsub'), note: $('fxPfNote'), svg: $('fg'),
+    title: $('fxPickTitle'), headSpec: $('fxHeadSpec'), pct: $('fxPct'), pword: $('fxPctWord'),
+    sq: $('fxSq'), at: $('fxAt'), gv: $('fxGv'),
+    vbar: $('fxVbar'), vmnote: $('fxVmnote'),
+    rload: $('fxRLoad'), rat: $('fxRAt'), rsq: $('fxRSq'), rdv: $('fxRDv'), rdrop: $('fxRDrop'), rgv: $('fxRGv'),
+    formula: $('fxFormula'), tip: $('fxTip'), tbl: $('fxTbl')
+  };
+
+  function fill(node, val){ if (node && document.activeElement !== node && node.value !== val) node.value = val; }
+  function mark(sel, attr, v){
+    var box = document.querySelector(sel);
+    if (!box) return;
+    var bs = box.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', Math.abs(Number(bs[i].getAttribute(attr)) - v) < 1e-9);
+  }
+  function paint(){
+    var seg = document.querySelectorAll('#fxPhase button');
+    for (var i = 0; i < seg.length; i++) seg[i].classList.toggle('on', seg[i].getAttribute('data-phase') === fx.phase);
+    mark('#fxKwChips', 'data-kw', fx.kw);
+    mark('#fxMChips', 'data-m', fx.m);
+    mark('#fxLimChips', 'data-lim', fx.lim);
+  }
+  function hl(sq){
+    if (!E.tbl) return;
+    var trs = E.tbl.querySelectorAll('tr[data-sq]');
+    for (var i = 0; i < trs.length; i++) trs[i].classList.toggle('hit', sq > 0 && Number(trs[i].getAttribute('data-sq')) === sq);
+  }
+
+  function chipBox(x, y, w, cap, val, cls){
+    return '<rect class="chipr" x="' + x + '" y="' + y + '" width="' + w + '" height="38" rx="8"/>' +
+      '<text class="cap" x="' + (x + w / 2) + '" y="' + (y + 13) + '" text-anchor="middle">' + cap + '</text>' +
+      '<text class="val ' + (cls || '') + '" x="' + (x + w / 2) + '" y="' + (y + 31) + '" text-anchor="middle">' + val + '</text>';
+  }
+
+  function drawFeed(o){
+    var isP1 = fx.phase === '1p';
+    var s = '';
+    s += chipBox(8, 6, 132, '전압강하', o.dvTxt, o.st === 'safe' ? '' : o.st + '-t');
+    s += chipBox(146, 6, 132, '강하율', o.pctTxt, o.st === 'safe' ? '' : o.st + '-t');
+    s += '<text class="note" x="352" y="56" text-anchor="end">기준 ' + trimNum(fx.lim) + '% · ' + num2(baseV(fx.phase) * fx.lim / 100) + 'V</text>';
+
+    /* 상위 차단기 */
+    s += '<rect class="brk" x="8" y="76" width="62" height="58" rx="7"/>';
+    s += '<text class="mono" x="39" y="90" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--steel-dim)" letter-spacing=".12em">MCCB</text>';
+    s += '<text class="mono" x="39" y="113" text-anchor="middle" font-size="' + (String(o.atTxt).length > 3 ? '10.5' : '13.5') + '" font-weight="800" fill="var(--steel-ink)">' + o.atTxt + '</text>';
+    s += '<text class="mono" x="39" y="124" text-anchor="middle" font-size="6.8" font-weight="700" fill="var(--steel-dim)" letter-spacing=".1em">AT</text>';
+
+    /* 간선 */
+    var x0 = 70, x1 = 288, yc = 105;
+    var offs = isP1 ? [-3.2, 3.2] : [-6, -2, 2, 6];
+    for (var i = 0; i < offs.length; i++){
+      s += '<line class="wire" x1="' + x0 + '" y1="' + (yc + offs[i]) + '" x2="' + x1 + '" y2="' + (yc + offs[i]) + '"/>';
+    }
+    s += '<text class="mono" x="179" y="86" text-anchor="middle" font-size="9.4" font-weight="800" fill="var(--ink)">F-CV ' + o.sqTxt + 'SQ / ' + (isP1 ? '2C' : '4C') + '</text>';
+
+    /* 접지선 */
+    s += '<line class="pe" x1="72" y1="127" x2="288" y2="127"/>';
+    s += '<text class="mono" x="179" y="141" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--safe)">GV ' + o.gvTxt + '㎟</text>';
+
+    /* 거리 (선 위에 라벨이 놓이도록 배경을 덮음) */
+    var lx = 179, lw = 66;
+    s += '<line class="dim" x1="70" y1="162" x2="288" y2="162"/>';
+    s += '<line class="dim" x1="70" y1="156" x2="70" y2="168"/>';
+    s += '<line class="dim" x1="288" y1="156" x2="288" y2="168"/>';
+    s += '<rect x="' + (lx - lw / 2) + '" y="155" width="' + lw + '" height="14" fill="var(--paper)"/>';
+    s += '<text class="mono" x="' + lx + '" y="165" text-anchor="middle" font-size="9.4" fill="var(--dim)">L = ' + fmt(fx.m) + ' m</text>';
+
+    /* 부하 */
+    s += '<rect class="loadbox" x="288" y="76" width="64" height="58" rx="7"/>';
+    s += '<text class="cap" x="320" y="92" text-anchor="middle">부하</text>';
+    s += '<text class="val" x="320" y="113" text-anchor="middle">' + o.aTxt + '</text>';
+    s += '<text class="mono" x="320" y="126" text-anchor="middle" font-size="8.6" fill="var(--dim)">' + o.kwTxt + ' kW</text>';
+    return s;
+  }
+
+  function render(){
+    var ph = fx.phase, V = baseV(ph), k = coef(ph);
+    var I = amps(fx.kw, ph), p = pf();
+    var phTxt = ph === '1p' ? '단상 220V · 2C' : '3상 380V · 4C';
+    var cArr = ph === '1p' ? '2C' : '4C';
+
+    E.spec.textContent = phTxt + ' · ' + fmt(fx.m) + ' m';
+    E.dsub.textContent = phTxt;
+    E.note.innerHTML = '역률 <b>' + pfText(p) + '</b> · I = <b>' + num2(fx.kw) + ' kW</b> ÷ ' +
+      (ph === '1p'
+        ? (p === 1 ? '220V' : '(220V × ' + pfText(p) + ')')
+        : (p === 1 ? '(√3 × 380V)' : '(√3 × 380V × ' + pfText(p) + ')')) +
+      ' = <b>' + num2(I) + ' A</b>';
+
+    fill(E.kw, trimNum(fx.kw));
+    fill(E.a, num2(I));
+    fill(E.m, String(fx.m));
+    fill(E.lim, trimNum(fx.lim));
+    paint();
+
+    var drop = function(sq){ return k * fx.m * I / (1000 * sq); };
+    var pctOf = function(sq){ return drop(sq) / V * 100; };
+    var dvMax = V * fx.lim / 100;
+
+    /* 표에서 전류로 행 찾기 (허용전류와 차단기 용량을 모두 만족하는 첫 행) */
+    var rowIdx = -1, row = null;
+    for (var i = 0; i < FCV.length; i++){
+      var r = FCV[i], amp = ph === '1p' ? r.a2 : r.a4;
+      if (amp >= I - 1e-9 && r.atMax >= I - 1e-9){ rowIdx = i; row = r; break; }
+    }
+
+    if (!row){
+      var maxAmp = ph === '1p' ? 415 : 340;
+      E.title.textContent = '표 범위 초과';
+      E.headSpec.textContent = phTxt + ' · ' + fmt(fx.m) + ' m · ' + num2(I) + ' A';
+      E.pct.innerHTML = '—';
+      E.pct.className = 'pct over';
+      E.pword.className = 'stword over';
+      E.pword.textContent = '전류가 표 범위 밖';
+      E.sq.innerHTML = '—<em>SQ</em>';
+      E.at.innerHTML = '—<em>AT</em>';
+      E.gv.innerHTML = '—<em>㎟</em>';
+      E.vbar.style.width = '0%';
+      E.vbar.style.background = 'var(--bad)';
+      E.vmnote.innerHTML = '전류 <b>' + num2(I) + 'A</b> · 표 최대 허용전류 <b>' + maxAmp + 'A</b>';
+      E.rload.textContent = num2(fx.kw) + ' kW · ' + num2(I) + ' A';
+      E.rat.textContent = '표 범위 밖';
+      E.rsq.textContent = '표 범위 밖';
+      E.rdv.textContent = fmt(fx.m) + ' m';
+      E.rdrop.textContent = '—';
+      E.rgv.textContent = '—';
+      E.formula.innerHTML = 'I = ' + num2(fx.kw) + ' kW ÷ ' + (ph === '1p' ? '220V' : '(√3 × 380V)') +
+        ' = <b>' + num2(I) + 'A</b><br>표 최대 240SQ(허용 ' + maxAmp + 'A)를 넘습니다';
+      E.tip.className = 'tip show over';
+      E.tip.textContent = ph === '1p'
+        ? '단상 220V 표 기준은 약 80kW(415A)까지입니다. 간선을 2회선으로 나누거나 3상 380V로 바꾸세요.'
+        : '3상 380V 표 기준은 4C 허용전류 340A(약 205kW)까지입니다. 2회선으로 나누거나 케이블을 더 굵게 선정하세요.';
+      E.svg.innerHTML = drawFeed({dvTxt: '—', pctTxt: '—', st: 'over', atTxt: '—', sqTxt: '—', gvTxt: '—', aTxt: num1(I) + ' A', kwTxt: num2(fx.kw)});
+      hl(-1);
+      return;
+    }
+
+    var sq0 = row.sq, amp0 = ph === '1p' ? row.a2 : row.a4;
+    var pct0 = pctOf(sq0);
+
+    /* 거리(전압강하) 때문에 필요한 굵기까지 한 단계씩 올림 */
+    var idx = -1;
+    for (var j = rowIdx; j < FCV.length; j++){
+      if (pctOf(FCV[j].sq) <= fx.lim + 1e-9){ idx = j; break; }
+    }
+    var vOver = false;
+    if (idx < 0){ idx = FCV.length - 1; vOver = true; }
+
+    var sqF = FCV[idx].sq, dvF = drop(sqF), pctF = pctOf(sqF), gvF = gvFor(sqF);
+    var st = vOver ? 'over' : (pctF >= fx.lim * 0.9 ? 'warn' : 'safe');
+
+    E.title.textContent = 'F-CV ' + trimNum(sqF) + 'SQ / ' + cArr;
+    E.headSpec.textContent = phTxt + ' · ' + fmt(fx.m) + ' m · ' + num2(I) + ' A';
+    E.pct.innerHTML = num1(pctF) + '<small>%</small>';
+    E.pct.className = 'pct' + (st === 'safe' ? '' : ' ' + st);
+    E.pword.className = 'stword' + (st === 'safe' ? '' : ' ' + st);
+    E.pword.textContent = vOver ? '기준 초과' : (idx > rowIdx ? '거리 때문에 상향' : (st === 'warn' ? '기준 근접' : '전압강하 여유'));
+    E.sq.innerHTML = trimNum(sqF) + '<em>SQ / ' + cArr + '</em>';
+    E.at.innerHTML = row.at + '<em>AT</em>';
+    E.gv.innerHTML = trimNum(gvF) + '<em>㎟</em>';
+
+    var scale = fx.lim * 2;
+    E.vbar.style.width = Math.min(100, Math.max(0, pctF / scale * 100)).toFixed(1) + '%';
+    E.vbar.style.background = 'var(--' + (st === 'safe' ? 'safe' : st === 'warn' ? 'warn' : 'bad') + ')';
+    E.vmnote.innerHTML = '허용 ' + trimNum(fx.lim) + '% = <b>' + num2(dvMax) + 'V</b> · 지금 <b>' + num2(dvF) + 'V</b> (' +
+      num2(pctF) + '%) · 여유 ' + num2(Math.max(0, dvMax - dvF)) + 'V';
+
+    E.rload.textContent = num2(fx.kw) + ' kW · ' + num2(I) + ' A';
+    E.rat.textContent = row.at + ' AT · ' + trimNum(sq0) + 'SQ';
+    E.rsq.textContent = trimNum(sq0) + 'SQ · 2C ' + row.a2 + 'A / 4C ' + row.a4 + 'A';
+    E.rdv.textContent = fmt(fx.m) + ' m → ' + num2(pct0) + '%' + (idx === rowIdx ? ' (그대로)' : ' → ' + trimNum(sqF) + 'SQ');
+    E.rdrop.textContent = num2(dvF) + ' V · ' + num2(pctF) + '% (기준 ' + trimNum(fx.lim) + '%)';
+    E.rgv.textContent = trimNum(gvF) + ' ㎟';
+
+    E.formula.innerHTML =
+      'ΔV = ' + (ph === '1p' ? '35.6' : '30.8') + ' × ' + fmt(fx.m) + 'm × ' + num2(I) + 'A ÷ (1000 × ' + trimNum(sqF) + 'SQ) = <b>' + num2(dvF) + 'V</b>' +
+      '<br>' + num2(dvF) + 'V ÷ ' + V + 'V × 100 = <span class="hit ' + (st === 'safe' ? '' : st) + '">' + num2(pctF) + '%</span> · 기준 ' + trimNum(fx.lim) + '%' +
+      '<br>접지선 <b>' + trimNum(gvF) + '㎟</b> — 선도체 ' + trimNum(sqF) + 'SQ 기준 (KEC 142.3.2)';
+
+    if (vOver){
+      E.tip.className = 'tip show over';
+      E.tip.textContent = '표 최대 ' + trimNum(sqF) + 'SQ에서도 ' + num2(pctF) + '%로 기준 ' + trimNum(fx.lim) +
+        '%를 넘습니다. 거리를 줄이거나 3상 380V로 바꾸거나 분전점을 부하 쪽으로 옮기세요.';
+    } else if (idx !== rowIdx){
+      E.tip.className = 'tip show warn';
+      E.tip.textContent = '전류 기준은 ' + trimNum(sq0) + 'SQ지만 ' + fmt(fx.m) + 'm에서 ' + num2(pct0) + '%로 기준 ' +
+        trimNum(fx.lim) + '%를 넘어 ' + trimNum(sqF) + 'SQ로 올렸습니다.';
+    } else {
+      E.tip.className = 'tip show safe';
+      E.tip.textContent = '전류 기준 ' + trimNum(sq0) + 'SQ(허용 ' + amp0 + 'A)로 충분하고, ' + fmt(fx.m) + 'm 전압강하도 ' +
+        num2(pctF) + '%로 기준 ' + trimNum(fx.lim) + '% 이내입니다.';
+    }
+
+    E.svg.innerHTML = drawFeed({
+      dvTxt: num2(dvF) + ' V', pctTxt: num2(pctF) + ' %', st: st,
+      atTxt: row.at, sqTxt: trimNum(sqF), gvTxt: trimNum(gvF),
+      aTxt: num1(I) + ' A', kwTxt: num2(fx.kw)
+    });
+    hl(sqF);
+  }
+
+  /* ---- 화면 전환 ---- */
+  var tabs = document.querySelectorAll('.tabs button');
+  function setView(v){
+    var load = $('view-load'), feed = $('view-feed');
+    if (!load || !feed) return;
+    var isFeed = v === 'feed';
+    load.hidden = isFeed;
+    feed.hidden = !isFeed;
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-view') === v;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (isFeed) render();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e){ window.scrollTo(0, 0); }
+  }
+  for (var t = 0; t < tabs.length; t++){
+    tabs[t].addEventListener('click', function(){ setView(this.getAttribute('data-view')); });
+  }
+
+  /* ---- 입력 ---- */
+  var segs = document.querySelectorAll('#fxPhase button');
+  for (var s = 0; s < segs.length; s++){
+    segs[s].addEventListener('click', function(){
+      fx.phase = this.getAttribute('data-phase');
+      set('fx.phase', fx.phase);
+      render();
+    });
+  }
+
+  E.kw.addEventListener('input', function(){
+    fx.kw = clampNum(this.value, 0, 2000, 0);
+    set('fx.kw', fx.kw);
+    render();
+  });
+  E.a.addEventListener('input', function(){
+    var a = clampNum(this.value, 0, 4000, 0);
+    fx.kw = Math.round(kwOf(a, fx.phase) * 1000) / 1000;
+    set('fx.kw', fx.kw);
+    render();
+  });
+  E.m.addEventListener('input', function(){
+    fx.m = clampInt(this.value, 0, 2000, 0);
+    set('fx.m', fx.m);
+    render();
+  });
+  E.lim.addEventListener('input', function(){
+    fx.lim = clampNum(this.value, 0.5, 15, 3);
+    set('fx.lim', fx.lim);
+    render();
+  });
+  E.lim.addEventListener('blur', function(){ this.value = trimNum(fx.lim); });
+  E.kw.addEventListener('blur', function(){ this.value = trimNum(fx.kw); });
+  E.m.addEventListener('blur', function(){ this.value = String(fx.m); });
+  E.a.addEventListener('blur', function(){ this.value = num2(amps(fx.kw, fx.phase)); });
+
+  function bindChips(sel, attr, apply){
+    var box = document.querySelector(sel);
+    if (!box) return;
+    var bs = box.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++){
+      bs[i].addEventListener('click', function(){ apply(Number(this.getAttribute(attr))); });
+    }
+  }
+  bindChips('#fxKwChips', 'data-kw', function(v){ fx.kw = v; set('fx.kw', v); render(); });
+  bindChips('#fxMChips', 'data-m', function(v){ fx.m = v; set('fx.m', v); render(); });
+  bindChips('#fxLimChips', 'data-lim', function(v){ fx.lim = v; set('fx.lim', v); render(); });
+
+  /* 조명 계산기 합산 부하 불러오기 */
+  E.pull.addEventListener('click', function(){
+    var w = window.LLC ? window.LLC.totalW() : 0;
+    if (!(w > 0)) return;
+    fx.kw = Math.round(w / 10) / 100;
+    set('fx.kw', fx.kw);
+    render();
+    var btn = this, old = '조명 계산기 합산 불러오기';
+    btn.textContent = fmt(w) + ' W · ' + num2(amps(fx.kw, fx.phase)) + ' A 불러옴';
+    btn.classList.add('ok');
+    clearTimeout(btn._tm);
+    btn._tm = setTimeout(function(){ btn.textContent = old; btn.classList.remove('ok'); }, 2200);
+  });
+
+  render();
+  window.LLCFeed = { refresh: function(){ render(); } };
+})();
 </script>
 </body>
 </html>
