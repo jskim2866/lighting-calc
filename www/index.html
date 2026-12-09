@@ -341,12 +341,28 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
 .verdict.over{background:rgba(196,56,34,.13);color:var(--bad)}
 .verdict i{display:block;margin-top:5px;padding-top:5px;border-top:1px solid rgba(128,128,128,.22);font-style:normal;font-weight:600;font-size:11px;color:var(--dim);line-height:1.5}
 .rrow span em{font-style:normal;font-size:10px;font-weight:700;color:var(--dim);margin-left:4px}
+
+/* ---------- v1.0.5 · 분기 미사용(0개) · 단상 3C 표기 ---------- */
+.chips.offrow{justify-content:flex-end;margin-top:-2px}
+.chips button.offbtn{font-family:var(--f-read);font-size:11.5px;font-weight:800;color:var(--dim);background:transparent;border:1.5px dashed var(--line2);border-radius:9px;padding:6px 11px;letter-spacing:-.01em}
+.chips button.offbtn:active{transform:scale(.96)}
+.chips button.offbtn.on{background:var(--steel);border:1.5px solid var(--steel);color:var(--steel-ink);box-shadow:none}
+.arrange input:disabled{opacity:.4;background:transparent;border-style:dashed}
+.arrange.off{opacity:.55}
+.pct.off{font-family:var(--f-read);font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--steel-dim)}
+#dg .off-t{fill:var(--dim)}
+#dg .tap.off-t{stroke:var(--line2)}
+#dg .wire.off-t{stroke:var(--line2);stroke-dasharray:4 4}
+#dg .offbox{fill:var(--paper)}
+#dg .offlbl{font-family:var(--f-read);font-size:9.4px;font-weight:800;fill:var(--dim);letter-spacing:-.01em}
+.c3note{margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(217,140,0,.10);font-size:11px;font-weight:700;line-height:1.5;color:var(--dim);word-break:keep-all}
+.c3note b{color:var(--amber);font-weight:800}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">v1.0.4</span></div>
+  <div class="kicker"><span>검토 6 · 분전반 계통</span><span id="clock">v1.0.5</span></div>
   <h1>분전반 <span>조명 부하</span> 계산기</h1>
   <div class="badge"><i></i>역률 <b id="badgePf">100% (1.0)</b> · <b>220V 단상</b> 기준</div>
   <nav class="tabs" aria-label="화면 전환">
@@ -383,7 +399,7 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
       <div class="bhead">
         <div class="bnm">
           <span class="tag">분기 1</span><h2>줄등</h2>
-          <span class="wire-spec">VCT 2.5SQ · 50m</span>
+          <span class="wire-spec">VCT 2.5SQ/3C · 50m</span>
         </div>
         <div class="pctwrap">
           <div class="pct" id="pct1">63.6<small>%</small></div>
@@ -406,7 +422,8 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
             <div class="numbox"><input id="n1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">개</span></div>
             <button class="step" data-step="1" data-t="n1" aria-label="하나 늘리기">+</button>
           </div>
-          <div class="arrange">배치 <input id="pr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">줄</div>
+          <div class="arrange" id="ar1">배치 <input id="pr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr1" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">줄</div>
+          <div class="chips offrow"><button type="button" class="offbtn" id="off1" aria-pressed="false">미사용 (0개)</button></div>
         </div>
 
         <div class="f">
@@ -449,7 +466,8 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
             <div class="numbox"><input id="n2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"><span class="u">개</span></div>
             <button class="step" data-step="1" data-t="n2" aria-label="하나 늘리기">+</button>
           </div>
-          <div class="arrange">배치 <input id="pr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개동</div>
+          <div class="arrange" id="ar2">배치 <input id="pr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개 × <input id="rr2" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">개동</div>
+          <div class="chips offrow"><button type="button" class="offbtn" id="off2" aria-pressed="false">미사용 (0개)</button></div>
         </div>
 
         <div class="f">
@@ -490,7 +508,7 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
 
 <main id="view-feed" hidden>
   <section class="card dcard fdcard">
-    <div class="dtop"><b>간선 계통도</b><span id="fxDsub">단상 220V · 2C</span></div>
+    <div class="dtop"><b>간선 계통도</b><span id="fxDsub">단상 220V · 3C</span></div>
     <svg id="fg" viewBox="0 0 360 182" role="img" aria-label="간선 계통도 — 상위 차단기에서 F-CV 간선을 거쳐 부하로 가는 계통"></svg>
     <div class="dhint">전선을 누르면 그 굵기로 썼을 때를 바로 보여 줍니다 · 기본 <b>허용전류 70%</b></div>
   </section>
@@ -500,14 +518,14 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
       <div class="bhead">
         <div class="bnm">
           <span class="tag">조건</span><h2>간선 조건</h2>
-          <span class="wire-spec" id="fxSpec">단상 220V · 2C · 50 m</span>
+          <span class="wire-spec" id="fxSpec">단상 220V · 3C · 50 m</span>
         </div>
       </div>
       <div class="bbody">
         <div class="f first">
           <label>방식</label>
           <div class="seg" id="fxPhase">
-            <button data-phase="1p">단상 220V<em>2C · 220V 기준</em></button>
+            <button data-phase="1p">단상 220V<em>3C · 220V 기준</em></button>
             <button data-phase="3p">3상 380V<em>4C · 380V 기준</em></button>
           </div>
         </div>
@@ -559,8 +577,8 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
     <section class="card">
       <div class="bhead">
         <div class="bnm">
-          <span class="tag">간선</span><h2 id="fxPickTitle">F-CV 10SQ / 2C</h2>
-          <span class="wire-spec" id="fxHeadSpec">단상 220V · 2C · 50 m · 31.36 A</span>
+          <span class="tag">간선</span><h2 id="fxPickTitle">F-CV 10SQ / 3C</h2>
+          <span class="wire-spec" id="fxHeadSpec">단상 220V · 3C · 50 m · 31.36 A</span>
         </div>
         <div class="pctwrap">
           <div class="pct" id="fxPct">2.5<small>%</small></div>
@@ -569,12 +587,13 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
       </div>
       <div class="bbody">
         <div class="pick">
-          <div class="hero"><span id="fxSqCap">적용 굵기 · 자동 추천</span><b id="fxSq">10<em>SQ / 2C</em></b></div>
+          <div class="hero"><span id="fxSqCap">적용 굵기 · 자동 추천</span><b id="fxSq">10<em>SQ / 3C</em></b></div>
           <div><span>표 기준 차단기</span><b id="fxAt">40<em>AT</em></b></div>
           <div><span>접지선 GV</span><b id="fxGv">10<em>㎟</em></b></div>
         </div>
+        <div class="c3note" id="fxC3Note">단상 220V는 L·N·접지 <b>3C</b>로 시공하고, 허용전류는 2가닥 통전(2C) 값 <b>57 A</b>를 적용합니다.</div>
 
-        <div class="glbl"><span>전류 사용률 <em id="fxIcap">허용 57 A 대비</em></span><b id="fxIpct">55.0<small>%</small></b></div>
+        <div class="glbl"><span>전류 사용률 <em id="fxIcap">허용 57 A (2가닥 통전) 대비</em></span><b id="fxIpct">55.0<small>%</small></b></div>
         <div class="vdrop"><i id="fxIbar"></i><u id="fxItick1" style="left:46.7%"></u><u id="fxItick2" style="left:66.7%"></u></div>
         <div class="mnote" id="fxInote"></div>
 
@@ -591,8 +610,8 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
 
         <div class="rlist">
           <div class="rrow"><span>부하</span><b id="fxRLoad">6.90 kW · 31.36 A</b></div>
-          <div class="rrow"><span>추천 굵기 <em id="fxRRecCap">70% · 3%</em></span><b id="fxRRec">10SQ / 2C</b></div>
-          <div class="rrow"><span>적용 허용전류</span><b id="fxRAmp">57 A (2C) · 55.0%</b></div>
+          <div class="rrow"><span>추천 굵기 <em id="fxRRecCap">70% · 3%</em></span><b id="fxRRec">10SQ / 3C</b></div>
+          <div class="rrow"><span>적용 허용전류</span><b id="fxRAmp">57 A (3C·2가닥) · 55.0%</b></div>
           <div class="rrow"><span>표 기준 차단기</span><b id="fxRAt">40 AT · 6SQ</b></div>
           <div class="rrow"><span>전압강하</span><b id="fxRDrop">5.58 V · 2.54% / 3%</b></div>
           <div class="rrow"><span>거리 보정</span><b id="fxRDv">50 m · 2.54% · 그대로</b></div>
@@ -626,7 +645,7 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
           </tbody>
         </table>
       </div>
-      <div class="tblnote">표는 참고용입니다. 다조 포설· 관로·주위온도 보정은 표에 없으니 현장 시방과 포설 조건을 함께 확인하세요. 전류로 고르기 때문에 표의 kW와 한 단계 다를 수 있습니다.</div>
+      <div class="tblnote">표는 참고용입니다. 다조 포설· 관로·주위온도 보정은 표에 없으니 현장 시방과 포설 조건을 함께 확인하세요. 전류로 고르기 때문에 표의 kW와 한 단계 다를 수 있습니다.<br>단상 220V는 L·N·접지 <b>3C</b>로 시공하지만, 허용전류는 2가닥 통전 기준인 <b>2C A</b> 값을 그대로 적용합니다(3상 380V는 4C A).</div>
     </details>
 
     <div class="foot">ΔV = 35.6(단상) · 30.8(3상) × L × I ÷ (1000 × SQ) · KEC 142.3.2</div>
@@ -637,8 +656,8 @@ svg#fg{display:block;width:100%;height:auto;overflow:visible}
 /* ============ LOGIC (pure) ============ */
 var V = 220;
 var DEFAULTS = {
-  b1: {w:35, total:60, perRow:10, rows:6, at:15},
-  b2: {w:200, total:24, perRow:4, rows:6, at:30},
+  b1: {w:35, total:60, prev:60, perRow:10, rows:6, at:15},
+  b2: {w:200, total:24, prev:24, perRow:4, rows:6, at:30},
   main: {at:100},
   pf: 1
 };
@@ -768,28 +787,37 @@ function gauge(x, y, w, pct, s){
 function branchRow(y0, b, c, s, idx, name, kind){
   var wireY = y0 + 40;
   var n = Math.min(Math.max(1, b.perRow), 10);
+  var off = b.total === 0;
+  var sT = (off ? 'off' : s) + '-t';
   var out = '';
   // 제목
   out += '<text class="spec" x="' + BRK_X + '" y="' + (y0 + 10) + '">분기 ' + idx + '</text>';
-  out += '<text class="ttl" x="' + (BRK_X + 42) + '" y="' + (y0 + 10) + '">' + name + '</text>';
-  out += '<text class="spec" x="348" y="' + (y0 + 10) + '" text-anchor="end">' + (idx === 1 ? 'VCT 2.5SQ · 50m' : 'F-CV 6SQ/3C · 70m') + '</text>';
+  out += '<text class="ttl' + (off ? ' off-t' : '') + '" x="' + (BRK_X + 42) + '" y="' + (y0 + 10) + '">' + name + '</text>';
+  out += '<text class="spec" x="348" y="' + (y0 + 10) + '" text-anchor="end">' + (idx === 1 ? 'VCT 2.5SQ/3C · 50m' : 'F-CV 6SQ/3C · 70m') + '</text>';
   // 모선에서 갈라지는 분기 탭 → 분기 차단기 → 전선
   out += '<circle class="junc" cx="' + BUS_X + '" cy="' + wireY + '" r="3.6"/>';
-  out += '<line class="tap ' + s + '-t" x1="' + (BUS_X + 3) + '" y1="' + wireY + '" x2="' + BRK_X + '" y2="' + wireY + '"/>';
+  out += '<line class="tap ' + sT + '" x1="' + (BUS_X + 3) + '" y1="' + wireY + '" x2="' + BRK_X + '" y2="' + wireY + '"/>';
   out += breaker(BRK_X, wireY, b.at, s, idx === 1 ? 'at1' : 'at2');
-  out += '<line class="wire ' + s + '-t" x1="' + (BRK_X + 38) + '" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
-  out += lamps(108, 38, n, wireY, kind);
+  if (off){
+    // 미사용 — 전등을 그리지 않고 빈 회선으로 표시
+    out += '<line class="wire off-t" x1="' + (BRK_X + 38) + '" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
+    out += '<rect class="offbox" x="164" y="' + (wireY - 13) + '" width="128" height="17" rx="4"/>';
+    out += '<text class="offlbl" x="228" y="' + (wireY - 1) + '" text-anchor="middle">미사용 · 0개 (0W)</text>';
+  } else {
+    out += '<line class="wire ' + sT + '" x1="' + (BRK_X + 38) + '" y1="' + wireY + '" x2="348" y2="' + wireY + '"/>';
+    out += lamps(108, 38, n, wireY, kind);
+  }
   // 개수 표시
-  out += '<text class="cnt" x="72" y="' + (y0 + 86) + '">' + b.w + 'W × ' + b.total + '개\u00a0= ' + fmt(c.W) + 'W</text>';
-  var arrange = (b.perRow * b.rows === b.total) ? (b.perRow + '개 × ' + b.rows + (idx === 1 ? '줄' : '개동')) : ('총 ' + b.total + '개');
+  out += '<text class="cnt' + (off ? ' off-t' : '') + '" x="72" y="' + (y0 + 86) + '">' + b.w + 'W × ' + b.total + '개\u00a0= ' + fmt(c.W) + 'W</text>';
+  var arrange = off ? '미사용' : ((b.perRow * b.rows === b.total) ? (b.perRow + '개 × ' + b.rows + (idx === 1 ? '줄' : '개동')) : ('총 ' + b.total + '개'));
   out += '<text class="cap" x="348" y="' + (y0 + 86) + '" text-anchor="end">' + arrange + '</text>';
   // 수치 3칸
   var bx = 72, bw = 88, gap = 6;
-  out += readout(bx, y0 + 96, bw, '전류', num2(c.A) + ' A', '');
-  out += readout(bx + bw + gap, y0 + 96, bw, '차단기', b.at + ' AT', '');
-  out += readout(bx + (bw + gap) * 2, y0 + 96, bw, '부하율', num1(c.pct) + '%', s + '-t');
+  out += readout(bx, y0 + 96, bw, '전류', num2(c.A) + ' A', off ? 'off-t' : '');
+  out += readout(bx + bw + gap, y0 + 96, bw, '차단기', b.at + ' AT', off ? 'off-t' : '');
+  out += readout(bx + (bw + gap) * 2, y0 + 96, bw, '부하율', num1(c.pct) + '%', off ? 'off-t' : s + '-t');
   // 게이지
-  out += gauge(72, y0 + 148, 276, c.pct, s);
+  out += gauge(72, y0 + 148, 276, c.pct, off ? 'safe' : s);
   return out;
 }
 
@@ -857,6 +885,7 @@ if (typeof document !== 'undefined'){
       return {
         w: clampInt(get(name + '.w', DEFAULTS[name].w), 1, 5000, DEFAULTS[name].w),
         total: clampInt(get(name + '.total', DEFAULTS[name].total), 0, 999, DEFAULTS[name].total),
+        prev: clampInt(get(name + '.prev', DEFAULTS[name].prev), 0, 999, DEFAULTS[name].prev),
         perRow: clampInt(get(name + '.perRow', DEFAULTS[name].perRow), 1, 999, DEFAULTS[name].perRow),
         rows: clampInt(get(name + '.rows', DEFAULTS[name].rows), 1, 999, DEFAULTS[name].rows),
         at: clampInt(get(name + '.at', DEFAULTS[name].at), 1, 1200, DEFAULTS[name].at)
@@ -868,7 +897,7 @@ if (typeof document !== 'undefined'){
     var el = {
       w1: $('w1'), n1: $('n1'), pr1: $('pr1'), rr1: $('rr1'), at1: $('at1'),
       w2: $('w2'), n2: $('n2'), pr2: $('pr2'), rr2: $('rr2'), at2: $('at2'),
-      atm: $('atm'), pf: $('pf')
+      atm: $('atm'), pf: $('pf'), off1: $('off1'), off2: $('off2'), ar1: $('ar1'), ar2: $('ar2')
     };
     var out = {
       dg: $('dg'), pct1: $('pct1'), pct2: $('pct2'), sw1: $('sw1'), sw2: $('sw2'),
@@ -923,7 +952,8 @@ if (typeof document !== 'undefined'){
         for (var k = 0; k < pb.length; k++) pb[k].classList.toggle('on', Math.abs(Number(pb[k].getAttribute('data-pf')) - st.pf) < 0.0001);
       }
     }
-    function paintPct(node, pct, s){
+    function paintPct(node, pct, s, off){
+      if (off){ node.innerHTML = '미사용'; node.className = 'pct off'; return; }
       node.innerHTML = num1(pct) + '<small>%</small>';
       node.className = 'pct' + (s === 'safe' ? '' : ' ' + s);
     }
@@ -944,6 +974,7 @@ if (typeof document !== 'undefined'){
       var W = c1.W + c2.W, A = c1.A + c2.A;
       var mp = st.main.at > 0 ? (A / st.main.at) * 100 : 0;
       var s1 = statusOf(c1.pct), s2 = statusOf(c2.pct), sm = statusOf(mp);
+      var off1 = st.b1.total === 0, off2 = st.b2.total === 0;
 
       out.dg.innerHTML = buildSVG(st);
       var tg = out.dg.querySelectorAll('.brk-g[data-target]');
@@ -953,17 +984,17 @@ if (typeof document !== 'undefined'){
         });
       }
 
-      paintPct(out.pct1, c1.pct, s1);
-      paintPct(out.pct2, c2.pct, s2);
-      out.sw1.className = 'stword' + (s1 === 'safe' ? '' : ' ' + s1);
-      out.sw1.textContent = stateWord(s1) + ' · ' + st.b1.at + 'AT';
-      out.sw2.className = 'stword' + (s2 === 'safe' ? '' : ' ' + s2);
-      out.sw2.textContent = stateWord(s2) + ' · ' + st.b2.at + 'AT';
+      paintPct(out.pct1, c1.pct, s1, off1);
+      paintPct(out.pct2, c2.pct, s2, off2);
+      out.sw1.className = 'stword' + (off1 ? '' : (s1 === 'safe' ? '' : ' ' + s1));
+      out.sw1.textContent = off1 ? ('0개 · ' + st.b1.at + 'AT') : (stateWord(s1) + ' · ' + st.b1.at + 'AT');
+      out.sw2.className = 'stword' + (off2 ? '' : (s2 === 'safe' ? '' : ' ' + s2));
+      out.sw2.textContent = off2 ? ('0개 · ' + st.b2.at + 'AT') : (stateWord(s2) + ' · ' + st.b2.at + 'AT');
 
       out.f1.innerHTML = formulaText(st.b1, c1, s1, st.b1.at, st.pf);
       out.f2.innerHTML = formulaText(st.b2, c2, s2, st.b2.at, st.pf);
-      paintTip(out.tip1, c1.pct, s1, st.b1.at);
-      paintTip(out.tip2, c2.pct, s2, st.b2.at);
+      paintTip(out.tip1, c1.pct, off1 ? 'safe' : s1, st.b1.at);
+      paintTip(out.tip2, c2.pct, off2 ? 'safe' : s2, st.b2.at);
 
       out.badgePf.textContent = Math.round(st.pf * 100) + '% (' + pfText(st.pf) + ')';
       out.dsub.textContent = 'I = W ÷ ' + (st.pf === 1 ? '220' : '(220 × ' + pfText(st.pf) + ')');
@@ -988,6 +1019,17 @@ if (typeof document !== 'undefined'){
 
       fillInputs();
       chipsOn();
+      // 미사용(0개) 상태 — 버튼 표시와 배치 입력 잠금
+      [[el.off1, el.pr1, el.rr1, el.ar1, off1], [el.off2, el.pr2, el.rr2, el.ar2, off2]].forEach(function(o){
+        if (o[0]){
+          o[0].classList.toggle('on', o[4]);
+          o[0].setAttribute('aria-pressed', o[4] ? 'true' : 'false');
+          o[0].textContent = o[4] ? '미사용 중 · 누르면 복귀' : '미사용 (0개)';
+        }
+        if (o[1]) o[1].disabled = o[4];
+        if (o[2]) o[2].disabled = o[4];
+        if (o[3]) o[3].classList.toggle('off', o[4]);
+      });
       if (window.LLCFeed && window.LLCFeed.refresh) window.LLCFeed.refresh();
     }
 
@@ -999,7 +1041,7 @@ if (typeof document !== 'undefined'){
     };
 
     function save(b){
-      set(b + '.w', st[b].w); set(b + '.total', st[b].total);
+      set(b + '.w', st[b].w); set(b + '.total', st[b].total); set(b + '.prev', st[b].prev);
       set(b + '.perRow', st[b].perRow); set(b + '.rows', st[b].rows);
       set(b + '.at', st[b].at);
     }
@@ -1051,11 +1093,31 @@ if (typeof document !== 'undefined'){
       steps[i].addEventListener('click', function(){
         var t = this.getAttribute('data-t'), d = Number(this.getAttribute('data-step'));
         var br = t === 'n1' ? st.b1 : st.b2;
-        syncFromTotal(br, br.total + d);
-        save(t === 'n1' ? 'b1' : 'b2');
+        var key = t === 'n1' ? 'b1' : 'b2';
+        if (br.total === 0 && d > 0){
+          // 미사용 상태에서 + 를 누르면 끄기 전 개수로 복귀
+          br.total = br.prev > 0 ? br.prev : DEFAULTS[key].total;
+        } else {
+          syncFromTotal(br, br.total + d);
+        }
+        save(key);
         render();
       });
     }
+    // 미사용(0개) 토글 — 누르면 0개, 다시 누르면 끄기 전 개수로 복귀
+    function toggleOff(key, btn){
+      var b = st[key];
+      if (b.total > 0){
+        b.prev = b.total;
+        b.total = 0;
+      } else {
+        b.total = b.prev > 0 ? b.prev : DEFAULTS[key].total;
+      }
+      save(key);
+      render();
+    }
+    if (el.off1) el.off1.addEventListener('click', function(){ toggleOff('b1', this); });
+    if (el.off2) el.off2.addEventListener('click', function(){ toggleOff('b2', this); });
     // 와트 칩
     function bindChips(boxId, attr, apply){
       var box = $(boxId);
@@ -1094,8 +1156,8 @@ if (typeof document !== 'undefined'){
       Object.assign(st.b2, DEFAULTS.b2);
       st.main.at = DEFAULTS.main.at;
       st.pf = DEFAULTS.pf;
-      del('b1.w'); del('b1.total'); del('b1.perRow'); del('b1.rows'); del('b1.at');
-      del('b2.w'); del('b2.total'); del('b2.perRow'); del('b2.rows'); del('b2.at');
+      del('b1.w'); del('b1.total'); del('b1.prev'); del('b1.perRow'); del('b1.rows'); del('b1.at');
+      del('b2.w'); del('b2.total'); del('b2.prev'); del('b2.perRow'); del('b2.rows'); del('b2.at');
       del('main.at'); del('pf');
       render();
     });
@@ -1194,7 +1256,7 @@ if (typeof document !== 'undefined'){
     vcap: $('fxVcap'), vpct: $('fxVpct'), vbar: $('fxVbar'), vtick: $('fxVtick'), vmnote: $('fxVmnote'),
     rload: $('fxRLoad'), rrec: $('fxRRec'), rrecCap: $('fxRRecCap'), ramp: $('fxRAmp'), rat: $('fxRAt'),
     rdrop: $('fxRDrop'), rdv: $('fxRDv'), rgv: $('fxRGv'),
-    formula: $('fxFormula'), tip: $('fxTip'), tbl: $('fxTbl')
+    formula: $('fxFormula'), tip: $('fxTip'), tbl: $('fxTbl'), c3: $('fxC3Note')
   };
 
   function fill(node, val){ if (node && document.activeElement !== node && node.value !== val) node.value = val; }
@@ -1250,7 +1312,7 @@ if (typeof document !== 'undefined'){
     for (var i = 0; i < offs.length; i++){
       s += '<line class="wire" x1="' + x0 + '" y1="' + (yc + offs[i]) + '" x2="' + x1 + '" y2="' + (yc + offs[i]) + '" style="stroke:' + wc + '"/>';
     }
-    s += '<text class="mono" x="179" y="87" text-anchor="middle" font-size="9.4" font-weight="800" fill="' + wc + '">F-CV ' + o.sqTxt + 'SQ / ' + (isP1 ? '2C' : '4C') + '</text>';
+    s += '<text class="mono" x="179" y="87" text-anchor="middle" font-size="9.4" font-weight="800" fill="' + wc + '">F-CV ' + o.sqTxt + 'SQ / ' + (isP1 ? '3C' : '4C') + '</text>';
     s += '<text class="mono" x="179" y="97" text-anchor="middle" font-size="7.6" fill="var(--dim)">' + o.subTxt + '</text>';
 
     /* 접지선 */
@@ -1312,8 +1374,8 @@ if (typeof document !== 'undefined'){
   function render(){
     var ph = fx.phase, Vb = baseV(ph), k = coef(ph);
     var I = amps(fx.kw, ph), p = pf();
-    var cArr = ph === '1p' ? '2C' : '4C';
-    var phTxt = ph === '1p' ? '단상 220V · 2C' : '3상 380V · 4C';
+    var cArr = ph === '1p' ? '3C' : '4C';
+    var phTxt = ph === '1p' ? '단상 220V · 3C' : '3상 380V · 4C';
 
     E.spec.textContent = phTxt + ' · ' + fmt(fx.m) + ' m';
     E.dsub.textContent = phTxt;
@@ -1378,12 +1440,17 @@ if (typeof document !== 'undefined'){
     E.sq.innerHTML = trimNum(useSq) + '<em>SQ / ' + cArr + '</em>';
     E.at.innerHTML = (row ? row.at : '—') + '<em>AT</em>';
     E.gv.innerHTML = trimNum(gvU) + '<em>㎟</em>';
+    if (E.c3){
+      E.c3.innerHTML = ph === '1p'
+        ? '단상 220V는 L·N·접지 <b>3C</b>로 시공하고, 허용전류는 2가닥 통전(2C) 값 <b>' + trimNum(useAmp) + ' A</b>를 적용합니다.'
+        : '3상 380V는 <b>4C</b>로 시공하고, 표의 4C 허용전류 <b>' + trimNum(useAmp) + ' A</b>를 적용합니다.';
+    }
 
     /* ── 전류 사용률 ── */
     var iScale = 150;
     E.ipct.innerHTML = num1(useI) + '<small>%</small>';
     E.ipct.className = curSt === 'safe' ? '' : curSt;
-    E.icap.textContent = '허용 ' + trimNum(useAmp) + ' A 대비';
+    E.icap.textContent = ph === '1p' ? ('허용 ' + trimNum(useAmp) + ' A (2가닥 통전) 대비') : ('허용 ' + trimNum(useAmp) + ' A 대비');
     E.ibar.style.width = Math.min(100, Math.max(0, useI / iScale * 100)).toFixed(1) + '%';
     E.ibar.style.background = 'var(--' + (curSt === 'safe' ? 'safe' : curSt === 'warn' ? 'warn' : 'bad') + ')';
     E.itick1.style.left = (70 / iScale * 100).toFixed(1) + '%';
@@ -1442,7 +1509,7 @@ if (typeof document !== 'undefined'){
     E.rload.textContent = num2(fx.kw) + ' kW · ' + num2(I) + ' A';
     E.rrecCap.textContent = fx.amp + '% · ' + trimNum(fx.lim) + '%';
     E.rrec.textContent = trimNum(recSq) + 'SQ / ' + cArr + (recOver ? ' (최대)' : '');
-    E.ramp.textContent = trimNum(useAmp) + ' A (' + cArr + ') · ' + num1(useI) + '%';
+    E.ramp.textContent = trimNum(useAmp) + ' A (' + (ph === '1p' ? '3C·2가닥' : '4C') + ') · ' + num1(useI) + '%';
     E.rat.textContent = row ? (row.at + ' AT · ' + trimNum(row.sq) + 'SQ') : '표 범위 밖';
     E.rdrop.textContent = num2(dvU) + ' V · ' + num2(pctU) + '% / ' + trimNum(fx.lim) + '%';
     E.rdv.textContent = fmt(fx.m) + ' m · ' + num2(pctOf(recSq)) + '% · ' +
