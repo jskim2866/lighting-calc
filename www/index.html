@@ -1007,7 +1007,7 @@ if (typeof document !== 'undefined'){
       out.totKw.textContent = (W / 1000).toFixed(2) + ' kW';
       out.totA.textContent = num2(A) + ' A';
       out.totA2.textContent = '줄등 ' + num2(c1.A) + ' · 투광등 ' + num2(c2.A);
-      var p1 = W > 0 ? c1.W / W * 100 : 50, p2 = W > 0 ? c2.W / W * 100 : 50;
+      var p1 = W > 0 ? c1.W / W * 100 : 0, p2 = W > 0 ? c2.W / W * 100 : 0;
       out.barW1.style.width = p1.toFixed(1) + '%';
       out.barW2.style.width = p2.toFixed(1) + '%';
       out.lgW1.textContent = fmt(c1.W) + 'W';
